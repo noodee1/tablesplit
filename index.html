@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TableSplit — Bole Dining & Bill Helper</title>
+  <title>TableSplit — Customer Bill Check</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -23,16 +23,6 @@
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
     header span { color: var(--accent); }
-
-    .mode-switch {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-      background: var(--card); padding: 4px; border-radius: 12px; margin-bottom: 14px;
-    }
-    .mode-btn {
-      border: none; background: transparent; color: var(--muted);
-      padding: 10px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
-    }
-    .mode-btn.active { background: var(--accent); color: #06281c; }
 
     .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
     .card-title {
@@ -88,7 +78,6 @@
 
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-left: 4px; }
-    .pill-paid { background: rgba(16,185,129,0.2); color: #6ee7b7; }
     .pill-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
 
     .toggles { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
@@ -104,100 +93,79 @@
       font-size: 1.05rem; font-weight: 700; color: var(--text);
       margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-2);
     }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Table<span>Split</span></h1>
-      <div class="muted">Bole • Pay by Item</div>
+      <div class="muted">Customer Check • ETB</div>
     </header>
-
-    <div class="mode-switch">
-      <button class="mode-btn active" id="btnCustomer" onclick="setMode('customer')">Customer View</button>
-      <button class="mode-btn" id="btnStaff" onclick="setMode('staff')">Waitress / Staff View</button>
-    </div>
 
     <!-- Venue Selector -->
     <div class="card">
       <div class="card-title">
-        <span>Select Venue (5 Bole Locations)</span>
+        <span>Choose Venue (5 Bole Locations)</span>
         <span class="muted" id="venueType"></span>
       </div>
       <div class="venue-chips" id="venueChips"></div>
       <div class="muted" style="margin-top:8px;" id="venueMeta"></div>
     </div>
 
-    <!-- CUSTOMER VIEW -->
-    <div id="customerView">
-      <div class="card">
-        <div class="card-title">
-          <span>Guests at Table</span>
-          <span class="muted">Tap tags on items below to assign</span>
-        </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="newGuestName" placeholder="Guest name (e.g. Dawit)" />
-          <button class="btn btn-accent" onclick="addGuest()">+ Add Guest</button>
-        </div>
-        <div id="guestChipsList" class="guest-tags"></div>
+    <!-- Guests -->
+    <div class="card">
+      <div class="card-title">
+        <span>Who Is at Your Table</span>
+        <span class="muted">Assign shared items</span>
       </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>Tap Menu Items to Add</span>
-          <span class="muted" id="menuCount"></span>
-        </div>
-        <div class="menu-grid" id="menuGrid"></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="newGuestName" placeholder="Guest name (e.g. Sara)" />
+        <button class="btn btn-accent" onclick="addGuest()">+ Add Guest</button>
       </div>
-
-      <div class="card">
-        <div class="card-title">
-          <span>Ordered Items (Who Used What)</span>
-          <button class="btn btn-danger btn-sm" onclick="clearOrder()">Clear</button>
-        </div>
-        <div id="orderList"></div>
-
-        <div class="toggles">
-          <label class="toggle-label"><input type="checkbox" id="chkVat" onchange="render()" /> VAT (15%)</label>
-          <label class="toggle-label"><input type="checkbox" id="chkService" onchange="render()" /> Service Charge (10%)</label>
-        </div>
-
-        <div class="total-box" id="billSummary"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>Waitress Tip (One Person Covers)</span></div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="number" id="tipAmount" value="0" min="0" placeholder="Tip ETB" oninput="render()" />
-          <select id="tipPayer" onchange="render()"></select>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0 ETB</button>
-          <button class="btn btn-ghost btn-sm" onclick="setTip(50)">50 ETB</button>
-          <button class="btn btn-ghost btn-sm" onclick="setTip(100)">100 ETB</button>
-          <button class="btn btn-ghost btn-sm" onclick="setTip(150)">150 ETB</button>
-        </div>
-        <div id="customerBreakdown"></div>
-      </div>
+      <div id="guestChipsList" class="guest-tags"></div>
     </div>
 
-    <!-- WAITRESS / STAFF VIEW -->
-    <div id="staffView" class="hidden">
-      <div class="card">
-        <div class="card-title">
-          <span>Waitress Collection Desk</span>
-          <span class="muted" id="staffVenueLabel"></span>
-        </div>
-
-        <div style="margin-bottom:10px;">
-          <label class="muted" style="display:block; margin-bottom:4px;">Waitress takes money from ONE person</label>
-          <select id="collectorSelect" onchange="render()"></select>
-        </div>
-
-        <div class="total-box" id="staffSummary" style="margin-top:0; margin-bottom:12px;"></div>
-        <div id="staffBreakdown"></div>
+    <!-- Menu -->
+    <div class="card">
+      <div class="card-title">
+        <span>Menu</span>
+        <span class="muted" id="menuCount"></span>
       </div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+
+    <!-- Ordered Items -->
+    <div class="card">
+      <div class="card-title">
+        <span>Your Table Items</span>
+        <button class="btn btn-danger btn-sm" onclick="clearOrder()">Clear</button>
+      </div>
+      <div id="orderList"></div>
+
+      <div class="toggles">
+        <label class="toggle-label"><input type="checkbox" id="chkVat" onchange="render()" /> VAT (15%)</label>
+        <label class="toggle-label"><input type="checkbox" id="chkService" onchange="render()" /> Service Charge (10%)</label>
+      </div>
+
+      <div class="total-box" id="billSummary"></div>
+    </div>
+
+    <!-- Single-Payer Tip & Breakdown -->
+    <div class="card">
+      <div class="card-title"><span>Waitress Tip (One Person Covers)</span></div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="number" id="tipAmount" value="0" min="0" placeholder="Tip ETB" oninput="render()" />
+        <select id="tipPayer" onchange="render()"></select>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0 ETB</button>
+        <button class="btn btn-ghost btn-sm" onclick="setTip(50)">50 ETB</button>
+        <button class="btn btn-ghost btn-sm" onclick="setTip(100)">100 ETB</button>
+        <button class="btn btn-ghost btn-sm" onclick="setTip(150)">150 ETB</button>
+      </div>
+      <div id="customerBreakdown"></div>
+      <button class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="copySummary()">Copy Summary for Waitress</button>
+      <div class="muted" id="copyStatus" style="margin-top:6px; text-align:center;"></div>
     </div>
   </div>
 
@@ -261,26 +229,14 @@
     ];
 
     let state = {
-      mode: 'customer',
       venueId: VENUES[0].id,
       guests: ['Guest 1', 'Guest 2'],
-      order: {},       // itemId -> { qty, assignedTo: [guestNames] }
-      tipPayer: 'Guest 1',
-      collector: 'Guest 1',
-      payments: {}     // guestName -> { paid: bool, method: string }
+      order: {},
+      tipPayer: 'Guest 1'
     };
 
     const currentVenue = () => VENUES.find(v => v.id === state.venueId);
     const fmt = n => n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ETB';
-
-    function setMode(mode) {
-      state.mode = mode;
-      document.getElementById('btnCustomer').classList.toggle('active', mode === 'customer');
-      document.getElementById('btnStaff').classList.toggle('active', mode === 'staff');
-      document.getElementById('customerView').classList.toggle('hidden', mode !== 'customer');
-      document.getElementById('staffView').classList.toggle('hidden', mode !== 'staff');
-      render();
-    }
 
     function selectVenue(id) {
       state.venueId = id;
@@ -304,7 +260,6 @@
       if (state.guests.length <= 1) return;
       state.guests = state.guests.filter(g => g !== name);
       if (state.tipPayer === name) state.tipPayer = state.guests[0];
-      if (state.collector === name) state.collector = state.guests[0];
       for (const entry of Object.values(state.order)) {
         entry.assignedTo = entry.assignedTo.filter(g => g !== name);
         if (entry.assignedTo.length === 0) entry.assignedTo = [state.guests[0]];
@@ -313,11 +268,8 @@
     }
 
     function addItem(itemId) {
-      if (!state.order[itemId]) {
-        state.order[itemId] = { qty: 1, assignedTo: [state.guests[0]] };
-      } else {
-        state.order[itemId].qty += 1;
-      }
+      if (!state.order[itemId]) state.order[itemId] = { qty: 1, assignedTo: [state.guests[0]] };
+      else state.order[itemId].qty += 1;
       render();
     }
 
@@ -335,9 +287,7 @@
       const idx = entry.assignedTo.indexOf(guest);
       if (idx >= 0) {
         if (entry.assignedTo.length > 1) entry.assignedTo.splice(idx, 1);
-      } else {
-        entry.assignedTo.push(guest);
-      }
+      } else entry.assignedTo.push(guest);
       render();
     }
 
@@ -351,18 +301,6 @@
       render();
     }
 
-    function togglePaid(guest) {
-      const cur = state.payments[guest] || { paid: false, method: 'Telebirr' };
-      state.payments[guest] = { ...cur, paid: !cur.paid };
-      render();
-    }
-
-    function setMethod(guest, method) {
-      const cur = state.payments[guest] || { paid: false, method: 'Telebirr' };
-      state.payments[guest] = { ...cur, method };
-      render();
-    }
-
     function calculate() {
       const v = currentVenue();
       const guestSubtotals = Object.fromEntries(state.guests.map(g => [g, 0]));
@@ -373,8 +311,8 @@
         if (!item) continue;
         const lineTotal = item.price * entry.qty;
         subtotal += lineTotal;
-        const validAssignees = entry.assignedTo.filter(g => state.guests.includes(g));
-        const targets = validAssignees.length ? validAssignees : [state.guests[0]];
+        const valid = entry.assignedTo.filter(g => state.guests.includes(g));
+        const targets = valid.length ? valid : [state.guests[0]];
         const share = lineTotal / targets.length;
         targets.forEach(g => { guestSubtotals[g] += share; });
       }
@@ -382,31 +320,44 @@
       const vatRate = document.getElementById('chkVat').checked ? 0.15 : 0;
       const serviceRate = document.getElementById('chkService').checked ? 0.10 : 0;
       const taxFactor = 1 + vatRate + serviceRate;
-
-      const vat = subtotal * vatRate;
-      const service = subtotal * serviceRate;
       const tip = Math.max(0, Number(document.getElementById('tipAmount').value) || 0);
-      const grandTotal = subtotal * taxFactor + tip;
 
       const perGuest = {};
       for (const g of state.guests) {
         const base = guestSubtotals[g] * taxFactor;
-        const tipAdd = (g === state.tipPayer) ? tip : 0;
+        const tipAdd = g === state.tipPayer ? tip : 0;
         perGuest[g] = { subtotal: guestSubtotals[g], taxPart: base - guestSubtotals[g], tipAdd, total: base + tipAdd };
       }
 
-      return { subtotal, vat, service, tip, grandTotal, perGuest };
+      return {
+        subtotal,
+        vat: subtotal * vatRate,
+        service: subtotal * serviceRate,
+        tip,
+        grandTotal: subtotal * taxFactor + tip,
+        perGuest
+      };
+    }
+
+    function copySummary() {
+      const v = currentVenue();
+      const calc = calculate();
+      const lines = [
+        `${v.name} — TableSplit Summary`,
+        ...state.guests.map(g => `- ${g}: ${fmt(calc.perGuest[g].total)}${g === state.tipPayer && calc.tip > 0 ? ` (includes ${fmt(calc.tip)} tip)` : ''}`),
+        `Total: ${fmt(calc.grandTotal)}`
+      ];
+      navigator.clipboard?.writeText(lines.join('\n'));
+      document.getElementById('copyStatus').textContent = 'Copied! Paste into Telegram/SMS or show to the waitress.';
     }
 
     function render() {
       const v = currentVenue();
-
       document.getElementById('venueChips').innerHTML = VENUES.map(x => `
         <button class="venue-chip ${x.id === v.id ? 'active' : ''}" onclick="selectVenue('${x.id}')">${x.name}</button>
       `).join('');
       document.getElementById('venueType').textContent = v.type;
       document.getElementById('venueMeta').textContent = `${v.area} • Default: ${v.vat ? 'VAT 15%' : 'No VAT'}, ${v.service ? 'Service 10%' : 'No Service Charge'}`;
-      document.getElementById('staffVenueLabel').textContent = v.name;
 
       document.getElementById('guestChipsList').innerHTML = state.guests.map(g => `
         <span class="guest-tag active">
@@ -426,7 +377,7 @@
 
       const entries = Object.entries(state.order);
       document.getElementById('orderList').innerHTML = entries.length === 0
-        ? '<div class="muted" style="padding:8px 0;">Tap any menu item above, then assign who ate/drank it.</div>'
+        ? '<div class="muted" style="padding:8px 0;">Tap menu items above, then tap who used each item.</div>'
         : entries.map(([id, entry]) => {
             const item = v.menu.find(m => m.id === id);
             return `
@@ -443,10 +394,9 @@
                   </div>
                 </div>
                 <div class="guest-tags">
-                  ${state.guests.map(g => {
-                    const active = entry.assignedTo.includes(g);
-                    return `<button class="guest-tag ${active ? 'active' : ''}" onclick="toggleAssign('${id}', '${g}')">${g}</button>`;
-                  }).join('')}
+                  ${state.guests.map(g => `
+                    <button class="guest-tag ${entry.assignedTo.includes(g) ? 'active' : ''}" onclick="toggleAssign('${id}', '${g}')">${g}</button>
+                  `).join('')}
                 </div>
               </div>
             `;
@@ -455,10 +405,6 @@
       const tipSelect = document.getElementById('tipPayer');
       tipSelect.innerHTML = state.guests.map(g => `<option value="${g}" ${g === state.tipPayer ? 'selected' : ''}>${g} covers tip</option>`).join('');
       state.tipPayer = tipSelect.value || state.guests[0];
-
-      const collectorSelect = document.getElementById('collectorSelect');
-      collectorSelect.innerHTML = state.guests.map(g => `<option value="${g}" ${g === state.collector ? 'selected' : ''}>Waitress collects from: ${g}</option>`).join('');
-      state.collector = collectorSelect.value || state.guests[0];
 
       const calc = calculate();
       document.getElementById('billSummary').innerHTML = `
@@ -482,42 +428,6 @@
           </div>
         `;
       }).join('');
-
-      let collected = 0;
-      const collectorTotal = calc.perGuest[state.collector]?.total || 0;
-      document.getElementById('staffBreakdown').innerHTML = state.guests.map(g => {
-        const d = calc.perGuest[g];
-        const pay = state.payments[g] || { paid: false, method: 'Telebirr' };
-        if (pay.paid) collected += d.total;
-        return `
-          <div class="row" style="flex-direction:column; align-items:stretch;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <div>
-                <strong>${g}</strong>
-                ${g === state.collector ? '<span class="pill pill-paid">Waitress Collects Here</span>' : ''}
-                ${d.tipAdd > 0 ? '<span class="pill pill-pending">Tip</span>' : ''}
-                <span class="pill ${pay.paid ? 'pill-paid' : 'pill-pending'}">${pay.paid ? 'PAID' : 'PENDING'}</span>
-              </div>
-              <strong>${fmt(d.total)}</strong>
-            </div>
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <select onchange="setMethod('${g}', this.value)" style="flex:1; padding:6px 8px; font-size:0.82rem;">
-                ${['Telebirr', 'CBE Birr', 'Cash', 'Bank Transfer'].map(m => `<option ${pay.method === m ? 'selected' : ''}>${m}</option>`).join('')}
-              </select>
-              <button class="btn btn-sm ${pay.paid ? 'btn-ghost' : 'btn-accent'}" onclick="togglePaid('${g}')">
-                ${pay.paid ? 'Mark Pending' : 'Mark Paid'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('staffSummary').innerHTML = `
-        <div class="total-line"><span>Single-Payer Handoff (${state.collector})</span><span style="color:#6ee7b7; font-weight:700;">${fmt(collectorTotal)}</span></div>
-        <div class="total-line"><span>Total Table Bill</span><span>${fmt(calc.grandTotal)}</span></div>
-        <div class="total-line"><span>Marked Paid</span><span>${fmt(collected)}</span></div>
-        <div class="total-line grand"><span>Remaining</span><span>${fmt(Math.max(0, calc.grandTotal - collected))}</span></div>
-      `;
     }
 
     document.getElementById('chkVat').checked = currentVenue().vat;
