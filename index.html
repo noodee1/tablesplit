@@ -186,7 +186,51 @@
   </div>
 
   <script>
-    const VENUES = [];
+    const VENUES = [
+      {
+        id: 'amrogn-chicken',
+        name: 'Amrogn Chicken',
+        type: 'Shawarma & Grilled Chicken',
+        area: 'Addis Ababa (Mekanisa, Piassa, CMC, 4 Kilo)',
+        vat: true,
+        service: false,
+        serviceRate: 0.10,
+        menu: [
+          { id: 'ac1', name: 'Chicken Shawarma', cat: 'Shawarma', price: 285, img: 'images/amrogn-shawarma.jpg' },
+          { id: 'ac2', name: 'Special Shawarma', cat: 'Shawarma', price: 380, img: 'images/amrogn-special-shawarma.jpg' },
+          { id: 'ac3', name: 'Shawarma Plate', cat: 'Shawarma', price: 560, img: 'images/amrogn-shawarma-plate.jpg' },
+          { id: 'ac4', name: 'Grilled Quarter Leg', cat: 'Grilled Chicken', price: 640, img: 'images/amrogn-grilled-quarter.jpg' },
+          { id: 'ac5', name: 'Grilled Double Quarter Leg', cat: 'Grilled Chicken', price: 1280, img: 'images/amrogn-grilled-double.jpg' },
+          { id: 'ac6', name: 'Roasted Chicken 1/2', cat: 'Roasted Chicken', price: 730, img: 'images/amrogn-roasted-half.jpg' },
+          { id: 'ac7', name: 'Roasted Chicken Full', cat: 'Roasted Chicken', price: 1450, img: 'images/amrogn-roasted-full.jpg' },
+          { id: 'ac8', name: 'Chicken Fajita', cat: 'On the Grill', price: 490, img: 'images/amrogn-fajita.jpg' },
+          { id: 'ac9', name: 'Chicken Kabsa', cat: 'Oven Baked', price: 540, img: 'images/amrogn-kabsa.jpg' },
+          { id: 'ac10', name: 'Mofo Quarter Leg', cat: 'Chicken Mofo', price: 730, img: 'images/amrogn-mofo-quarter.jpg' },
+          { id: 'ac11', name: 'Mofo Double Quarter Leg', cat: 'Chicken Mofo', price: 1450, img: 'images/amrogn-mofo-double.jpg' }
+        ]
+      },
+      {
+        id: 'crave-elite',
+        name: 'CRAVE Elite',
+        type: 'Italian & Mediterranean Fine Dining',
+        area: 'Bole Atlas (Century Executive Tower)',
+        vat: false,
+        service: false,
+        serviceRate: 0.05,
+        menu: [
+          { id: 'ce1', name: 'Caprese', cat: 'Starter', price: 1050, img: 'images/crave-caprese.jpg' },
+          { id: 'ce2', name: 'Salad Nicoise', cat: 'Salad', price: 1100, img: 'images/crave-nicoise.jpg' },
+          { id: 'ce3', name: 'Vegetable Salad', cat: 'Salad', price: 1200, img: 'images/crave-veg-salad.jpg' },
+          { id: 'ce4', name: 'Tuna Salad', cat: 'Salad', price: 1300, img: 'images/crave-tuna-salad.jpg' },
+          { id: 'ce5', name: 'Crave Special', cat: 'Salad', price: 1300, img: 'images/crave-special.jpg' },
+          { id: 'ce6', name: 'Chicken Salad', cat: 'Salad', price: 1350, img: 'images/crave-chicken-salad.jpg' },
+          { id: 'ce7', name: 'Mezze Platter', cat: 'Starter', price: 1350, img: 'images/crave-mezze.jpg' },
+          { id: 'ce8', name: 'Al Pomodoro', cat: 'Pasta', price: 1200, img: 'images/crave-pomodoro.jpg' },
+          { id: 'ce9', name: 'Arrabbiata', cat: 'Pasta', price: 1200, img: 'images/crave-arrabbiata.jpg' },
+          { id: 'ce10', name: 'Primavera', cat: 'Pasta', price: 1300, img: 'images/crave-primavera.jpg' }
+        ]
+      }
+    ];
 
     let state = {
       venueId: VENUES[0]?.id || '',
