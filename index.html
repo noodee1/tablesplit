@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TableSplit — Group Bill Helper</title>
+  <style>
+    :root { --bg: #0f1115; --card: #181b22; --text: #f3f4f6; --muted: #9ca3af; --accent: #22c55e; --warn: #f59e0b; --border: #2a2f3a; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; max-width: 520px; margin-inline: auto; }
+    h1 { font-size: 1.25rem; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tab { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
+    .tab.active { border-color: var(--accent); background: #15261c; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { border: 1px solid var(--border); background: #20242e; color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    row, .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    input, select, button { border-radius: 10px; border: 1px solid var(--border); background: #111318; color: var(--text); padding: 10px; font-size: 0.95rem; }
+    input[type="number"] { width: 92px; }
+    .btn { background: var(--accent); color: #08130c; font-weight: 700; border: none; cursor: pointer; width: 100%; margin-top: 8px; }
+    .btn.secondary { background: #262b36; color: var(--text); border: 1px solid var(--border); }
+    .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .pending { background: #3b2a0d; color: var(--warn); }
+    .paid { background: #11311d; color: var(--accent); }
+    .total-box { font-size: 1.05rem; font-weight: 700; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>TableSplit Demo</h1>
+  <div class="sub">Group bill math + transfer log for waiters & cashiers</div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showScreen(1)">1. Bill</button>
+    <button class="tab" onclick="showScreen(2)">2. Split</button>
+    <button class="tab" onclick="showScreen(3)">3. Paid Log</button>
+  </div>
+
+  <div id="screen1" class="card">
+    <div class="row" style="margin-bottom:10px;">
+      <label>Table #: <input id="tableNum" value="Table 4" style="width:120px;" /></label>
+      <label>Guests: <input id="guestCount" type="number" min="1" max="20" value="4" onchange="render()" /></label>
+    </div>
+    <div class="chips">
+      <button class="chip" onclick="addItem('Macchiato', 95)">+ Macchiato (95)</button>
+      <button class="chip" onclick="addItem('Juice', 180)">+ Juice (180)</button>
+      <button class="chip" onclick="addItem('Club Sandwich', 420)">+ Sandwich (420)</button>
+      <button class="chip" onclick="addItem('Cake', 260)">+ Cake (260)</button>
+    </div>
+    <div class="row">
+      <input id="itemName" placeholder="Item name" style="flex:1;" />
+      <input id="itemPrice" type="number" placeholder="ETB" />
+      <button class="chip" onclick="addCustom()">Add</button>
+    </div>
+    <div id="itemList" style="margin-top:10px;"></div>
+    <div class="row" style="margin-top:10px; font-size:0.88rem;">
+      <label><input type="checkbox" id="vat" checked onchange="render()" /> VAT 15%</label>
+      <label><input type="checkbox" id="svc" onchange="render()" /> Service 10%</label>
+    </div>
+    <div class="total-box" id="grandTotal">Total: 0 ETB</div>
+    <button class="btn" onclick="showScreen(2)">Next: Split Bill →</button>
+  </div>
+
+  <div id="screen2" class="card" style="display:none;">
+    <div class="row">
+      <button class="btn secondary" onclick="setMode('equal')">Split Equally</button>
+      <button class="btn secondary" onclick="setMode('item')">Assign Items</button>
+    </div>
+    <div id="splitView" style="margin-top:12px;"></div>
+    <button class="btn" onclick="showScreen(3)">Next: Payment Log →</button>
+  </div>
+
+  <div id="screen3" class="card" style="display:none;">
+    <div id="payList"></div>
+    <button class="btn secondary" onclick="resetDemo()">Reset Sample Table</button>
+  </div>
+
+  <script>
+    let mode = 'equal';
+    let items = [
+      { id: 1, name: 'Macchiato', price: 95, guest: 1 },
+      { id: 2, name: 'Macchiato', price: 95, guest: 2 },
+      { id: 3, name: 'Club Sandwich', price: 420, guest: 2 },
+      { id: 4, name: 'Juice', price: 180, guest: 3 },
+      { id: 5, name: 'Cake', price: 260, guest: 4 }
+    ];
+    let payments = {};
+
+    function showScreen(n) {
+      [1,2,3].forEach(i => {
+        document.getElementById('screen' + i).style.display = i === n ? 'block' : 'none';
+        document.querySelectorAll('.tab')[i-1].classList.toggle('active', i === n);
+      });
+      render();
+    }
+
+    function addItem(name, price) {
+      items.push({ id: Date.now() + Math.random(), name, price: Number(price), guest: 1 });
+      render();
+    }
+
+    function addCustom() {
+      const name = document.getElementById('itemName').value.trim();
+      const price = Number(document.getElementById('itemPrice').value);
+      if (!name || !price) return;
+      addItem(name, price);
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemPrice').value = '';
+    }
+
+    function setMode(m) { mode = m; render(); }
+
+    function getTotals() {
+      const sub = items.reduce((s, i) => s + i.price, 0);
+      const vat = document.getElementById('vat').checked ? sub * 0.15 : 0;
+      const svc = document.getElementById('svc').checked ? sub * 0.10 : 0;
+      return { sub, vat, svc, total: Math.round(sub + vat + svc) };
+    }
+
+    function multiplier() {
+      const t = getTotals();
+      return t.sub ? t.total / t.sub : 1;
+    }
+
+    function render() {
+      const guests = Math.max(1, Number(document.getElementById('guestCount').value) || 1);
+      const t = getTotals();
+
+      document.getElementById('itemList').innerHTML = items.map(i => `
+        <div class="item">
+          <span>${i.name} (Guest ${i.guest})</span>
+          <span>${i.price} ETB <button class="chip" style="padding:2px 7px;" onclick="removeItem(${i.id})">×</button></span>
+        </div>
+      `).join('');
+      document.getElementById('grandTotal').textContent = `Subtotal: ${Math.round(t.sub)} | Total: ${t.total} ETB`;
+
+      const mult = multiplier();
+      const splitEl = document.getElementById('splitView');
+      if (mode === 'equal') {
+        const each = Math.round(t.total / guests);
+        splitEl.innerHTML = Array.from({ length: guests }, (_, idx) => `
+          <div class="item"><span>Guest ${idx + 1}</span><strong>${each} ETB</strong></div>
+        `).join('');
+      } else {
+        splitEl.innerHTML = items.map(i => `
+          <div class="item">
+            <span>${i.name} (${Math.round(i.price * mult)} ETB)</span>
+            <select onchange="assignGuest(${i.id}, this.value)">
+              ${Array.from({ length: guests }, (_, g) => `<option value="${g+1}" ${i.guest === g+1 ? 'selected' : ''}>Guest ${g+1}</option>`).join('')}
+            </select>
+          </div>
+        `).join('');
+      }
+
+      const shares = Array.from({ length: guests }, (_, idx) => {
+        if (mode === 'equal') return Math.round(t.total / guests);
+        const sum = items.filter(i => i.guest === idx + 1).reduce((s, i) => s + i.price, 0);
+        return Math.round(sum * mult);
+      });
+
+      document.getElementById('payList').innerHTML = shares.map((amt, idx) => {
+        const g = idx + 1;
+        const p = payments[g] || { paid: false, method: 'Telebirr', ref: '' };
+        return `
+          <div class="card" style="padding:10px; margin-bottom:8px;">
+            <div class="row">
+              <strong>Guest ${g} — ${amt} ETB</strong>
+              <span class="badge ${p.paid ? 'paid' : 'pending'}">${p.paid ? 'PAID' : 'PENDING'}</span>
+            </div>
+            <div class="row" style="margin-top:8px;">
+              <select onchange="updatePay(${g}, 'method', this.value)">
+                ${['Telebirr','CBE Birr','Cash','Bank Transfer'].map(m => `<option ${p.method===m?'selected':''}>${m}</option>`).join('')}
+              </select>
+              <input placeholder="Ref / last 4" value="${p.ref}" onchange="updatePay(${g}, 'ref', this.value)" style="flex:1;" />
+              <button class="chip" onclick="togglePaid(${g})">${p.paid ? 'Undo' : 'Mark Paid'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeItem(id) { items = items.filter(i => i.id !== id); render(); }
+    function assignGuest(id, g) { const it = items.find(i => i.id === id); if (it) it.guest = Number(g); render(); }
+    function updatePay(g, k, v) { payments[g] = { ...(payments[g] || { paid: false, method: 'Telebirr', ref: '' }), [k]: v }; }
+    function togglePaid(g) { const cur = payments[g] || { paid: false, method: 'Telebirr', ref: '' }; payments[g] = { ...cur, paid: !cur.paid }; render(); }
+    function resetDemo() { payments = {}; render(); }
+
+    render();
+  </script>
+</body>
+</html>
