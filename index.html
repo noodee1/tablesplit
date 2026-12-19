@@ -54,7 +54,11 @@
     .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .menu-item {
       background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
-      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+      padding: 10px; text-align: left; color: var(--text); cursor: pointer; overflow: hidden;
+    }
+    .menu-thumb {
+      width: 100%; height: 74px; object-fit: cover; border-radius: 8px;
+      margin-bottom: 8px; background: var(--card); display: block;
     }
     .menu-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
     .menu-cat { font-size: 0.7rem; color: var(--muted); }
@@ -144,7 +148,7 @@
 
       <div class="toggles">
         <label class="toggle-label"><input type="checkbox" id="chkVat" onchange="render()" /> VAT (15%)</label>
-        <label class="toggle-label"><input type="checkbox" id="chkService" onchange="render()" /> Service Charge (10%)</label>
+        <label class="toggle-label"><input type="checkbox" id="chkService" onchange="render()" /> <span id="serviceLabel">Service Charge (10%)</span></label>
       </div>
 
       <div class="total-box" id="billSummary"></div>
@@ -172,58 +176,70 @@
   <script>
     const VENUES = [
       {
-        id: 'bole-roast', name: 'Bole Roast Café', type: 'Specialty Coffee & Bakery', area: 'Bole Medhanialem', vat: true, service: false,
+        id: 'bole-roast', name: 'Bole Roast Café', type: 'Specialty Coffee & Bakery', area: 'Bole Medhanialem', vat: true, service: false, serviceRate: 0.10,
         menu: [
-          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85 },
-          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140 },
-          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170 },
-          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190 },
-          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420 },
-          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220 }
+          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85, img: 'images/macchiato.jpg' },
+          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140, img: 'images/cappuccino.jpg' },
+          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170, img: 'images/iced-latte.jpg' },
+          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190, img: 'images/avocado-juice.jpg' },
+          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420, img: 'images/club-sandwich.jpg' },
+          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220, img: 'images/chocolate-cake.jpg' }
         ]
       },
       {
-        id: 'habesha-hearth', name: 'Habesha Hearth', type: 'Traditional Ethiopian', area: 'Bole Rwanda', vat: true, service: true,
+        id: 'habesha-hearth', name: 'Habesha Hearth', type: 'Traditional Ethiopian', area: 'Bole Rwanda', vat: true, service: true, serviceRate: 0.10,
         menu: [
-          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780 },
-          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360 },
-          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650 },
-          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290 },
-          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320 },
-          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150 }
+          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780, img: 'images/kitfo.jpg' },
+          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360, img: 'images/beyaynetu.jpg' },
+          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650, img: 'images/tibs.jpg' },
+          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290, img: 'images/shiro.jpg' },
+          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320, img: 'images/tej.jpg' },
+          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150, img: 'images/buna.jpg' }
         ]
       },
       {
-        id: 'atlas-lounge', name: 'Atlas Hotel Lounge', type: 'Hotel Dining & Lounge', area: 'Bole Atlas', vat: true, service: true,
+        id: 'atlas-lounge', name: 'Atlas Hotel Lounge', type: 'Hotel Dining & Lounge', area: 'Bole Atlas', vat: true, service: true, serviceRate: 0.10,
         menu: [
-          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820 },
-          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690 },
-          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450 },
-          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280 },
-          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160 },
-          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350 }
+          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820, img: 'images/tilapia.jpg' },
+          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690, img: 'images/alfredo.jpg' },
+          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450, img: 'images/caesar.jpg' },
+          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280, img: 'images/mojito.jpg' },
+          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160, img: 'images/draft.jpg' },
+          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350, img: 'images/tiramisu.jpg' }
         ]
       },
       {
-        id: 'edna-bistro', name: 'Edna Bistro & Burgers', type: 'Burgers & Pizza', area: 'Bole Edna Mall Area', vat: true, service: false,
+        id: 'sapore-foods', name: 'Sapore Foods', type: 'Lunch & Dinner (Pasta & Grill)', area: 'Addis Ababa', vat: true, service: true, serviceRate: 0.05,
         menu: [
-          { id: 'eb1', name: 'Cheese Burger', cat: 'Burger', price: 480 },
-          { id: 'eb2', name: 'Double Smash', cat: 'Burger', price: 620 },
-          { id: 'eb3', name: 'Margherita Pizza', cat: 'Pizza', price: 540 },
-          { id: 'eb4', name: 'Pepperoni Pizza', cat: 'Pizza', price: 680 },
-          { id: 'eb5', name: 'Loaded Fries', cat: 'Side', price: 260 },
-          { id: 'eb6', name: 'Vanilla Shake', cat: 'Drink', price: 240 }
+          { id: 'sf1', name: 'Jungle Salad', cat: 'Salad', price: 395, img: 'images/sapore-jungle-salad.jpg' },
+          { id: 'sf2', name: 'Side Salad', cat: 'Salad', price: 370, img: 'images/sapore-side-salad.jpg' },
+          { id: 'sf3', name: 'Tuna Salad', cat: 'Salad', price: 490, img: 'images/sapore-tuna-salad.jpg' },
+          { id: 'sf4', name: 'Chicken Salad', cat: 'Salad', price: 490, img: 'images/sapore-chicken-salad.jpg' },
+          { id: 'sf5', name: 'Arrabbiata', cat: 'Pasta', price: 460, img: 'images/sapore-arrabbiata.jpg' },
+          { id: 'sf6', name: 'Al Pomodoro', cat: 'Pasta', price: 460, img: 'images/sapore-pomodoro.jpg' },
+          { id: 'sf7', name: 'Mushroom Pasta', cat: 'Pasta', price: 490, img: 'images/sapore-mushroom-pasta.jpg' },
+          { id: 'sf8', name: 'Pesto Pasta with Fish', cat: 'Pasta', price: 530, img: 'images/sapore-pesto-fish.jpg' },
+          { id: 'sf9', name: 'Ragu', cat: 'Pasta', price: 520, img: 'images/sapore-ragu.jpg' },
+          { id: 'sf10', name: 'Chicken Alfredo', cat: 'Pasta', price: 540, img: 'images/sapore-alfredo.jpg' },
+          { id: 'sf11', name: 'Polpettini', cat: 'Pasta', price: 560, img: 'images/sapore-polpettini.jpg' },
+          { id: 'sf12', name: 'Creamy Ragu', cat: 'Pasta', price: 560, img: 'images/sapore-creamy-ragu.jpg' },
+          { id: 'sf13', name: 'Sapore Lasagna', cat: 'Lasagna', price: 750, img: 'images/sapore-lasagna.jpg' },
+          { id: 'sf14', name: 'Classic Lasagna', cat: 'Lasagna', price: 750, img: 'images/sapore-classic-lasagna.jpg' },
+          { id: 'sf15', name: 'Grilled Chicken Combo', cat: 'Combo', price: 890, img: 'images/sapore-chicken-combo.jpg' },
+          { id: 'sf16', name: 'Grilled Fish Combo', cat: 'Combo', price: 890, img: 'images/sapore-fish-combo.jpg' },
+          { id: 'sf17', name: 'Cutlet Combo', cat: 'Combo', price: 890, img: 'images/sapore-cutlet-combo.jpg' },
+          { id: 'sf18', name: 'Steak Combo', cat: 'Combo', price: 890, img: 'images/sapore-steak-combo.jpg' }
         ]
       },
       {
-        id: 'medhanialem-tea', name: 'Medhanialem Tea House', type: 'Tea & Breakfast', area: 'Bole Medhanialem', vat: false, service: false,
+        id: 'medhanialem-tea', name: 'Medhanialem Tea House', type: 'Tea & Breakfast', area: 'Bole Medhanialem', vat: false, service: false, serviceRate: 0.10,
         menu: [
-          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55 },
-          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240 },
-          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260 },
-          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280 },
-          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180 },
-          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150 }
+          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55, img: 'images/spiced-tea.jpg' },
+          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240, img: 'images/chechebsa.jpg' },
+          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260, img: 'images/foul.jpg' },
+          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280, img: 'images/wrap.jpg' },
+          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180, img: 'images/spris.jpg' },
+          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150, img: 'images/croissant.jpg' }
         ]
       }
     ];
@@ -318,7 +334,7 @@
       }
 
       const vatRate = document.getElementById('chkVat').checked ? 0.15 : 0;
-      const serviceRate = document.getElementById('chkService').checked ? 0.10 : 0;
+      const serviceRate = document.getElementById('chkService').checked ? v.serviceRate : 0;
       const taxFactor = 1 + vatRate + serviceRate;
       const tip = Math.max(0, Number(document.getElementById('tipAmount').value) || 0);
 
@@ -333,6 +349,7 @@
         subtotal,
         vat: subtotal * vatRate,
         service: subtotal * serviceRate,
+        servicePct: Math.round(v.serviceRate * 100),
         tip,
         grandTotal: subtotal * taxFactor + tip,
         perGuest
@@ -353,11 +370,14 @@
 
     function render() {
       const v = currentVenue();
+      const svcPct = Math.round(v.serviceRate * 100);
+      document.getElementById('serviceLabel').textContent = `Service Charge (${svcPct}%)`;
+
       document.getElementById('venueChips').innerHTML = VENUES.map(x => `
         <button class="venue-chip ${x.id === v.id ? 'active' : ''}" onclick="selectVenue('${x.id}')">${x.name}</button>
       `).join('');
       document.getElementById('venueType').textContent = v.type;
-      document.getElementById('venueMeta').textContent = `${v.area} • Default: ${v.vat ? 'VAT 15%' : 'No VAT'}, ${v.service ? 'Service 10%' : 'No Service Charge'}`;
+      document.getElementById('venueMeta').textContent = `${v.area} • Default: ${v.vat ? 'VAT 15%' : 'No VAT'}, ${v.service ? `Service ${svcPct}%` : 'No Service Charge'}`;
 
       document.getElementById('guestChipsList').innerHTML = state.guests.map(g => `
         <span class="guest-tag active">
@@ -369,6 +389,7 @@
       document.getElementById('menuCount').textContent = `${v.menu.length} items`;
       document.getElementById('menuGrid').innerHTML = v.menu.map(item => `
         <button class="menu-item" onclick="addItem('${item.id}')">
+          <img class="menu-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'" />
           <div class="menu-name">${item.name}</div>
           <div class="menu-cat">${item.cat}</div>
           <div class="menu-price">${fmt(item.price)}</div>
@@ -410,7 +431,7 @@
       document.getElementById('billSummary').innerHTML = `
         <div class="total-line"><span>Items Subtotal</span><span>${fmt(calc.subtotal)}</span></div>
         <div class="total-line"><span>VAT (15%)</span><span>${fmt(calc.vat)}</span></div>
-        <div class="total-line"><span>Service Charge (10%)</span><span>${fmt(calc.service)}</span></div>
+        <div class="total-line"><span>Service Charge (${calc.servicePct}%)</span><span>${fmt(calc.service)}</span></div>
         <div class="total-line"><span>Waitress Tip (${state.tipPayer})</span><span>${fmt(calc.tip)}</span></div>
         <div class="total-line grand"><span>Grand Total</span><span>${fmt(calc.grandTotal)}</span></div>
       `;
