@@ -3,190 +3,497 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TableSplit — Group Bill Helper</title>
+  <title>TableSplit — Bole Dining & Bill Helper</title>
   <style>
-    :root { --bg: #0f1115; --card: #181b22; --text: #f3f4f6; --muted: #9ca3af; --accent: #22c55e; --warn: #f59e0b; --border: #2a2f3a; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; max-width: 520px; margin-inline: auto; }
-    h1 { font-size: 1.25rem; margin: 0 0 4px; }
-    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
-    .tab { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 600; cursor: pointer; }
-    .tab.active { border-color: var(--accent); background: #15261c; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-    .chip { border: 1px solid var(--border); background: #20242e; color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
-    row, .row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-    input, select, button { border-radius: 10px; border: 1px solid var(--border); background: #111318; color: var(--text); padding: 10px; font-size: 0.95rem; }
-    input[type="number"] { width: 92px; }
-    .btn { background: var(--accent); color: #08130c; font-weight: 700; border: none; cursor: pointer; width: 100%; margin-top: 8px; }
-    .btn.secondary { background: #262b36; color: var(--text); border: 1px solid var(--border); }
-    .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
-    .badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-    .pending { background: #3b2a0d; color: var(--warn); }
-    .paid { background: #11311d; color: var(--accent); }
-    .total-box { font-size: 1.05rem; font-weight: 700; margin-top: 10px; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+
+    /* Header & Mode Switch */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    header span { color: var(--accent); }
+    .mode-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--card); padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 10px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--accent); color: #06281c; }
+
+    /* Cards */
+    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    /* Inputs & Buttons */
+    select, input[type="text"], input[type="number"] {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--card-2); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
+      cursor: pointer; font-size: 0.88rem; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-accent { background: var(--accent); color: #06281c; }
+    .btn-ghost { background: var(--card-2); color: var(--text); }
+    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    /* Venue Grid */
+    .venue-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .venue-chip {
+      flex: 0 0 auto; background: var(--bg); border: 1px solid var(--card-2);
+      color: var(--text); padding: 8px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .venue-chip.active { background: var(--accent); color: #06281c; border-color: var(--accent); }
+
+    /* Menu Items */
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .menu-item {
+      background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
+      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+    }
+    .menu-item:active { border-color: var(--accent); }
+    .menu-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
+    .menu-cat { font-size: 0.7rem; color: var(--muted); }
+    .menu-price { font-size: 0.84rem; color: var(--accent); font-weight: 700; margin-top: 6px; }
+
+    /* Rows */
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .row:last-child { border-bottom: none; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .pill {
+      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .pill-paid { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .pill-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
+
+    .toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+    .toggle-label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .total-box {
+      background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
+      padding: 12px; margin-top: 10px;
+    }
+    .total-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; color: var(--muted); }
+    .total-line.grand { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-2); }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <h1>TableSplit Demo</h1>
-  <div class="sub">Group bill math + transfer log for waiters & cashiers</div>
+  <div class="container">
+    <header>
+      <h1>Table<span>Split</span></h1>
+      <div class="muted" id="tableBadge">Bole • ETB</div>
+    </header>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showScreen(1)">1. Bill</button>
-    <button class="tab" onclick="showScreen(2)">2. Split</button>
-    <button class="tab" onclick="showScreen(3)">3. Paid Log</button>
-  </div>
+    <!-- Dual Mode Switch -->
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnCustomer" onclick="setMode('customer')">Customer View</button>
+      <button class="mode-btn" id="btnStaff" onclick="setMode('staff')">Waitress / Staff View</button>
+    </div>
 
-  <div id="screen1" class="card">
-    <div class="row" style="margin-bottom:10px;">
-      <label>Table #: <input id="tableNum" value="Table 4" style="width:120px;" /></label>
-      <label>Guests: <input id="guestCount" type="number" min="1" max="20" value="4" onchange="render()" /></label>
+    <!-- Venue Selector (Shared) -->
+    <div class="card">
+      <div class="card-title">
+        <span>Select Venue (5 Bole Locations)</span>
+        <span class="muted" id="venueType"></span>
+      </div>
+      <div class="venue-chips" id="venueChips"></div>
+      <div class="muted" style="margin-top:8px;" id="venueMeta"></div>
     </div>
-    <div class="chips">
-      <button class="chip" onclick="addItem('Macchiato', 95)">+ Macchiato (95)</button>
-      <button class="chip" onclick="addItem('Juice', 180)">+ Juice (180)</button>
-      <button class="chip" onclick="addItem('Club Sandwich', 420)">+ Sandwich (420)</button>
-      <button class="chip" onclick="addItem('Cake', 260)">+ Cake (260)</button>
-    </div>
-    <div class="row">
-      <input id="itemName" placeholder="Item name" style="flex:1;" />
-      <input id="itemPrice" type="number" placeholder="ETB" />
-      <button class="chip" onclick="addCustom()">Add</button>
-    </div>
-    <div id="itemList" style="margin-top:10px;"></div>
-    <div class="row" style="margin-top:10px; font-size:0.88rem;">
-      <label><input type="checkbox" id="vat" checked onchange="render()" /> VAT 15%</label>
-      <label><input type="checkbox" id="svc" onchange="render()" /> Service 10%</label>
-    </div>
-    <div class="total-box" id="grandTotal">Total: 0 ETB</div>
-    <button class="btn" onclick="showScreen(2)">Next: Split Bill →</button>
-  </div>
 
-  <div id="screen2" class="card" style="display:none;">
-    <div class="row">
-      <button class="btn secondary" onclick="setMode('equal')">Split Equally</button>
-      <button class="btn secondary" onclick="setMode('item')">Assign Items</button>
-    </div>
-    <div id="splitView" style="margin-top:12px;"></div>
-    <button class="btn" onclick="showScreen(3)">Next: Payment Log →</button>
-  </div>
+    <!-- ==================== CUSTOMER VIEW ==================== -->
+    <div id="customerView">
+      <!-- Menu -->
+      <div class="card">
+        <div class="card-title">
+          <span>Tap Menu Items to Add</span>
+          <span class="muted" id="menuCount"></span>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
 
-  <div id="screen3" class="card" style="display:none;">
-    <div id="payList"></div>
-    <button class="btn secondary" onclick="resetDemo()">Reset Sample Table</button>
+      <!-- Current Order -->
+      <div class="card">
+        <div class="card-title">
+          <span>Current Table Order</span>
+          <button class="btn btn-danger btn-sm" onclick="clearOrder()">Clear</button>
+        </div>
+        <div id="orderList"></div>
+
+        <!-- VAT / Service Charge -->
+        <div class="toggles">
+          <label class="toggle-label">
+            <input type="checkbox" id="chkVat" onchange="render()" />
+            VAT (15%)
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="chkService" onchange="render()" />
+            Service Charge (10%)
+          </label>
+        </div>
+
+        <div class="total-box" id="billSummary"></div>
+      </div>
+
+      <!-- Guests & Tip (One Person Covers Waitress) -->
+      <div class="card">
+        <div class="card-title"><span>Split & Waitress Tip</span></div>
+
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="newGuestName" placeholder="Guest name (e.g. Sara)" />
+          <button class="btn btn-accent" onclick="addGuest()">+ Add Guest</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="muted" style="display:block; margin-bottom:4px;">Waitress Tip (covered by ONE person)</label>
+          <div class="grid-2">
+            <input type="number" id="tipAmount" value="0" min="0" placeholder="Tip ETB" oninput="render()" />
+            <select id="tipPayer" onchange="render()"></select>
+          </div>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0 ETB</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTip(50)">50 ETB</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTip(100)">100 ETB</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTip(150)">150 ETB</button>
+          </div>
+        </div>
+
+        <div id="customerSplitList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== WAITRESS / STAFF VIEW ==================== -->
+    <div id="staffView" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Table Payment Tracker</span>
+          <span class="muted" id="staffVenueLabel"></span>
+        </div>
+        <div class="total-box" id="staffSummary" style="margin-top:0; margin-bottom:12px;"></div>
+        <div id="staffPaymentList"></div>
+      </div>
+    </div>
   </div>
 
   <script>
-    let mode = 'equal';
-    let items = [
-      { id: 1, name: 'Macchiato', price: 95, guest: 1 },
-      { id: 2, name: 'Macchiato', price: 95, guest: 2 },
-      { id: 3, name: 'Club Sandwich', price: 420, guest: 2 },
-      { id: 4, name: 'Juice', price: 180, guest: 3 },
-      { id: 5, name: 'Cake', price: 260, guest: 4 }
+    const VENUES = [
+      {
+        id: 'bole-roast',
+        name: 'Bole Roast Café',
+        type: 'Specialty Coffee & Bakery',
+        area: 'Bole Medhanialem',
+        vat: true,
+        service: false,
+        menu: [
+          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85 },
+          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140 },
+          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170 },
+          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190 },
+          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420 },
+          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220 }
+        ]
+      },
+      {
+        id: 'habesha-hearth',
+        name: 'Habesha Hearth',
+        type: 'Traditional Ethiopian',
+        area: 'Bole Rwanda',
+        vat: true,
+        service: true,
+        menu: [
+          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780 },
+          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360 },
+          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650 },
+          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290 },
+          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320 },
+          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150 }
+        ]
+      },
+      {
+        id: 'atlas-lounge',
+        name: 'Atlas Hotel Lounge',
+        type: 'Hotel Dining & Lounge',
+        area: 'Bole Atlas',
+        vat: true,
+        service: true,
+        menu: [
+          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820 },
+          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690 },
+          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450 },
+          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280 },
+          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160 },
+          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350 }
+        ]
+      },
+      {
+        id: 'edna-bistro',
+        name: 'Edna Bistro & Burgers',
+        type: 'Burgers & Pizza',
+        area: 'Bole Edna Mall Area',
+        vat: true,
+        service: false,
+        menu: [
+          { id: 'eb1', name: 'Cheese Burger', cat: 'Burger', price: 480 },
+          { id: 'eb2', name: 'Double Smash', cat: 'Burger', price: 620 },
+          { id: 'eb3', name: 'Margherita Pizza', cat: 'Pizza', price: 540 },
+          { id: 'eb4', name: 'Pepperoni Pizza', cat: 'Pizza', price: 680 },
+          { id: 'eb5', name: 'Loaded Fries', cat: 'Side', price: 260 },
+          { id: 'eb6', name: 'Vanilla Shake', cat: 'Drink', price: 240 }
+        ]
+      },
+      {
+        id: 'medhanialem-tea',
+        name: 'Medhanialem Tea House',
+        type: 'Tea & Breakfast',
+        area: 'Bole Medhanialem',
+        vat: false,
+        service: false,
+        menu: [
+          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55 },
+          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240 },
+          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260 },
+          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280 },
+          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180 },
+          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150 }
+        ]
+      }
     ];
-    let payments = {};
 
-    function showScreen(n) {
-      [1,2,3].forEach(i => {
-        document.getElementById('screen' + i).style.display = i === n ? 'block' : 'none';
-        document.querySelectorAll('.tab')[i-1].classList.toggle('active', i === n);
-      });
+    let state = {
+      mode: 'customer',
+      venueId: VENUES[0].id,
+      order: {}, // itemId -> qty
+      guests: ['Guest 1', 'Guest 2'],
+      tipPayer: 'Guest 1',
+      payments: {} // guestName -> { paid: bool, method: string }
+    };
+
+    function currentVenue() {
+      return VENUES.find(v => v.id === state.venueId);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById('btnCustomer').classList.toggle('active', mode === 'customer');
+      document.getElementById('btnStaff').classList.toggle('active', mode === 'staff');
+      document.getElementById('customerView').classList.toggle('hidden', mode !== 'customer');
+      document.getElementById('staffView').classList.toggle('hidden', mode !== 'staff');
       render();
     }
 
-    function addItem(name, price) {
-      items.push({ id: Date.now() + Math.random(), name, price: Number(price), guest: 1 });
+    function selectVenue(id) {
+      state.venueId = id;
+      state.order = {};
+      const v = currentVenue();
+      document.getElementById('chkVat').checked = v.vat;
+      document.getElementById('chkService').checked = v.service;
       render();
     }
 
-    function addCustom() {
-      const name = document.getElementById('itemName').value.trim();
-      const price = Number(document.getElementById('itemPrice').value);
-      if (!name || !price) return;
-      addItem(name, price);
-      document.getElementById('itemName').value = '';
-      document.getElementById('itemPrice').value = '';
+    function addItem(itemId) {
+      state.order[itemId] = (state.order[itemId] || 0) + 1;
+      render();
     }
 
-    function setMode(m) { mode = m; render(); }
-
-    function getTotals() {
-      const sub = items.reduce((s, i) => s + i.price, 0);
-      const vat = document.getElementById('vat').checked ? sub * 0.15 : 0;
-      const svc = document.getElementById('svc').checked ? sub * 0.10 : 0;
-      return { sub, vat, svc, total: Math.round(sub + vat + svc) };
+    function changeQty(itemId, delta) {
+      const next = (state.order[itemId] || 0) + delta;
+      if (next <= 0) delete state.order[itemId];
+      else state.order[itemId] = next;
+      render();
     }
 
-    function multiplier() {
-      const t = getTotals();
-      return t.sub ? t.total / t.sub : 1;
+    function clearOrder() {
+      state.order = {};
+      render();
+    }
+
+    function addGuest() {
+      const input = document.getElementById('newGuestName');
+      const name = input.value.trim();
+      if (!name || state.guests.includes(name)) return;
+      state.guests.push(name);
+      input.value = '';
+      render();
+    }
+
+    function removeGuest(name) {
+      if (state.guests.length <= 1) return;
+      state.guests = state.guests.filter(g => g !== name);
+      if (state.tipPayer === name) state.tipPayer = state.guests[0];
+      render();
+    }
+
+    function setTip(val) {
+      document.getElementById('tipAmount').value = val;
+      render();
+    }
+
+    function togglePaid(guest) {
+      const cur = state.payments[guest] || { paid: false, method: 'Telebirr' };
+      state.payments[guest] = { ...cur, paid: !cur.paid };
+      render();
+    }
+
+    function setMethod(guest, method) {
+      const cur = state.payments[guest] || { paid: false, method: 'Telebirr' };
+      state.payments[guest] = { ...cur, method };
+      render();
+    }
+
+    function calcTotals() {
+      const v = currentVenue();
+      let subtotal = 0;
+      for (const [id, qty] of Object.entries(state.order)) {
+        const item = v.menu.find(m => m.id === id);
+        if (item) subtotal += item.price * qty;
+      }
+      const vat = document.getElementById('chkVat').checked ? subtotal * 0.15 : 0;
+      const service = document.getElementById('chkService').checked ? subtotal * 0.10 : 0;
+      const tip = Math.max(0, Number(document.getElementById('tipAmount').value) || 0);
+      const baseTotal = subtotal + vat + service;
+      const grandTotal = baseTotal + tip;
+      const perGuestBase = state.guests.length ? baseTotal / state.guests.length : 0;
+      return { subtotal, vat, service, tip, baseTotal, grandTotal, perGuestBase };
+    }
+
+    function fmt(n) {
+      return n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' ETB';
     }
 
     function render() {
-      const guests = Math.max(1, Number(document.getElementById('guestCount').value) || 1);
-      const t = getTotals();
+      const v = currentVenue();
 
-      document.getElementById('itemList').innerHTML = items.map(i => `
-        <div class="item">
-          <span>${i.name} (Guest ${i.guest})</span>
-          <span>${i.price} ETB <button class="chip" style="padding:2px 7px;" onclick="removeItem(${i.id})">×</button></span>
-        </div>
+      // Venue chips
+      document.getElementById('venueChips').innerHTML = VENUES.map(x => `
+        <button class="venue-chip ${x.id === v.id ? 'active' : ''}" onclick="selectVenue('${x.id}')">${x.name}</button>
       `).join('');
-      document.getElementById('grandTotal').textContent = `Subtotal: ${Math.round(t.sub)} | Total: ${t.total} ETB`;
+      document.getElementById('venueType').textContent = v.type;
+      document.getElementById('venueMeta').textContent = `${v.area} • Default: ${v.vat ? 'VAT 15%' : 'No VAT'}, ${v.service ? 'Service 10%' : 'No Service Charge'}`;
+      document.getElementById('staffVenueLabel').textContent = v.name;
 
-      const mult = multiplier();
-      const splitEl = document.getElementById('splitView');
-      if (mode === 'equal') {
-        const each = Math.round(t.total / guests);
-        splitEl.innerHTML = Array.from({ length: guests }, (_, idx) => `
-          <div class="item"><span>Guest ${idx + 1}</span><strong>${each} ETB</strong></div>
-        `).join('');
-      } else {
-        splitEl.innerHTML = items.map(i => `
-          <div class="item">
-            <span>${i.name} (${Math.round(i.price * mult)} ETB)</span>
-            <select onchange="assignGuest(${i.id}, this.value)">
-              ${Array.from({ length: guests }, (_, g) => `<option value="${g+1}" ${i.guest === g+1 ? 'selected' : ''}>Guest ${g+1}</option>`).join('')}
-            </select>
-          </div>
-        `).join('');
-      }
+      // Menu
+      document.getElementById('menuCount').textContent = `${v.menu.length} items`;
+      document.getElementById('menuGrid').innerHTML = v.menu.map(item => `
+        <button class="menu-item" onclick="addItem('${item.id}')">
+          <div class="menu-name">${item.name}</div>
+          <div class="menu-cat">${item.cat}</div>
+          <div class="menu-price">${fmt(item.price)}</div>
+        </button>
+      `).join('');
 
-      const shares = Array.from({ length: guests }, (_, idx) => {
-        if (mode === 'equal') return Math.round(t.total / guests);
-        const sum = items.filter(i => i.guest === idx + 1).reduce((s, i) => s + i.price, 0);
-        return Math.round(sum * mult);
-      });
+      // Order list
+      const entries = Object.entries(state.order);
+      document.getElementById('orderList').innerHTML = entries.length === 0
+        ? '<div class="muted" style="padding:8px 0;">Tap any menu item above to start the bill.</div>'
+        : entries.map(([id, qty]) => {
+            const item = v.menu.find(m => m.id === id);
+            return `
+              <div class="row">
+                <div>
+                  <div style="font-size:0.9rem; font-weight:600;">${item.name}</div>
+                  <div class="muted">${fmt(item.price)} each</div>
+                </div>
+                <div class="qty-controls">
+                  <button class="btn btn-ghost btn-sm" onclick="changeQty('${id}', -1)">−</button>
+                  <span style="min-width:20px; text-align:center; font-weight:700;">${qty}</span>
+                  <button class="btn btn-ghost btn-sm" onclick="changeQty('${id}', 1)">+</button>
+                </div>
+              </div>
+            `;
+          }).join('');
 
-      document.getElementById('payList').innerHTML = shares.map((amt, idx) => {
-        const g = idx + 1;
-        const p = payments[g] || { paid: false, method: 'Telebirr', ref: '' };
+      // Tip payer dropdown
+      const tipSelect = document.getElementById('tipPayer');
+      tipSelect.innerHTML = state.guests.map(g => `<option value="${g}" ${g === state.tipPayer ? 'selected' : ''}>${g} covers tip</option>`).join('');
+      state.tipPayer = tipSelect.value || state.guests[0];
+
+      // Totals
+      const t = calcTotals();
+      document.getElementById('billSummary').innerHTML = `
+        <div class="total-line"><span>Subtotal</span><span>${fmt(t.subtotal)}</span></div>
+        <div class="total-line"><span>VAT (15%)</span><span>${fmt(t.vat)}</span></div>
+        <div class="total-line"><span>Service Charge (10%)</span><span>${fmt(t.service)}</span></div>
+        <div class="total-line"><span>Waitress Tip (${state.tipPayer})</span><span>${fmt(t.tip)}</span></div>
+        <div class="total-line grand"><span>Grand Total</span><span>${fmt(t.grandTotal)}</span></div>
+      `;
+
+      // Customer Split List
+      document.getElementById('customerSplitList').innerHTML = state.guests.map(g => {
+        const coversTip = g === state.tipPayer && t.tip > 0;
+        const share = t.perGuestBase + (coversTip ? t.tip : 0);
         return `
-          <div class="card" style="padding:10px; margin-bottom:8px;">
-            <div class="row">
-              <strong>Guest ${g} — ${amt} ETB</strong>
-              <span class="badge ${p.paid ? 'paid' : 'pending'}">${p.paid ? 'PAID' : 'PENDING'}</span>
+          <div class="row">
+            <div>
+              <div style="font-weight:600;">${g} ${coversTip ? '<span class="pill pill-pending">+ Tip</span>' : ''}</div>
+              <div class="muted">${coversTip ? `Share ${fmt(t.perGuestBase)} + Tip ${fmt(t.tip)}` : 'Food & drink share only'}</div>
             </div>
-            <div class="row" style="margin-top:8px;">
-              <select onchange="updatePay(${g}, 'method', this.value)">
-                ${['Telebirr','CBE Birr','Cash','Bank Transfer'].map(m => `<option ${p.method===m?'selected':''}>${m}</option>`).join('')}
-              </select>
-              <input placeholder="Ref / last 4" value="${p.ref}" onchange="updatePay(${g}, 'ref', this.value)" style="flex:1;" />
-              <button class="chip" onclick="togglePaid(${g})">${p.paid ? 'Undo' : 'Mark Paid'}</button>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong>${fmt(share)}</strong>
+              ${state.guests.length > 1 ? `<button class="btn btn-danger btn-sm" onclick="removeGuest('${g}')">×</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
+
+      // Staff View
+      let collected = 0;
+      const staffRows = state.guests.map(g => {
+        const coversTip = g === state.tipPayer && t.tip > 0;
+        const share = t.perGuestBase + (coversTip ? t.tip : 0);
+        const pay = state.payments[g] || { paid: false, method: 'Telebirr' };
+        if (pay.paid) collected += share;
+        return `
+          <div class="row" style="flex-direction:column; align-items:stretch;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong>${g}</strong>
+                ${coversTip ? '<span class="pill pill-pending">Covers Tip</span>' : ''}
+                <span class="pill ${pay.paid ? 'pill-paid' : 'pill-pending'}">${pay.paid ? 'PAID' : 'PENDING'}</span>
+              </div>
+              <strong>${fmt(share)}</strong>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <select onchange="setMethod('${g}', this.value)" style="flex:1; padding:6px 8px; font-size:0.82rem;">
+                ${['Telebirr', 'CBE Birr', 'Cash', 'Bank Transfer'].map(m => `<option ${pay.method === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+              <button class="btn btn-sm ${pay.paid ? 'btn-ghost' : 'btn-accent'}" onclick="togglePaid('${g}')">
+                ${pay.paid ? 'Mark Pending' : 'Mark Paid'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('staffSummary').innerHTML = `
+        <div class="total-line"><span>Total Table Bill</span><span>${fmt(t.grandTotal)}</span></div>
+        <div class="total-line"><span>Collected</span><span style="color:#6ee7b7;">${fmt(collected)}</span></div>
+        <div class="total-line grand"><span>Remaining</span><span>${fmt(Math.max(0, t.grandTotal - collected))}</span></div>
+      `;
+      document.getElementById('staffPaymentList').innerHTML = staffRows;
     }
 
-    function removeItem(id) { items = items.filter(i => i.id !== id); render(); }
-    function assignGuest(id, g) { const it = items.find(i => i.id === id); if (it) it.guest = Number(g); render(); }
-    function updatePay(g, k, v) { payments[g] = { ...(payments[g] || { paid: false, method: 'Telebirr', ref: '' }), [k]: v }; }
-    function togglePaid(g) { const cur = payments[g] || { paid: false, method: 'Telebirr', ref: '' }; payments[g] = { ...cur, paid: !cur.paid }; render(); }
-    function resetDemo() { payments = {}; render(); }
-
+    // Init
+    document.getElementById('chkVat').checked = currentVenue().vat;
+    document.getElementById('chkService').checked = currentVenue().service;
     render();
   </script>
 </body>
