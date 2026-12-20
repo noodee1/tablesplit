@@ -37,7 +37,7 @@
     }
     .btn {
       border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
-      cursor: pointer; font-size: 0.88rem;
+      cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center;
     }
     .btn-accent { background: var(--accent); color: #06281c; }
     .btn-ghost { background: var(--card-2); color: var(--text); }
@@ -113,7 +113,7 @@
 
     <div id="emptyState" class="empty-state hidden">
       <div style="font-weight:700; font-size:1rem; margin-bottom:6px;">No restaurants added yet</div>
-      <div class="muted">Send a real restaurant link or menu photo to load the first venue into <code>VENUES</code>.</div>
+      <div class="muted">Add a venue inside <code>VENUES</code> to get started.</div>
     </div>
 
     <div id="appBody">
@@ -172,7 +172,7 @@
           <input type="number" id="tipAmount" value="0" min="0" placeholder="Tip ETB" oninput="render()" />
           <select id="tipPayer" onchange="render()"></select>
         </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
           <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0 ETB</button>
           <button class="btn btn-ghost btn-sm" onclick="setTip(50)">50 ETB</button>
           <button class="btn btn-ghost btn-sm" onclick="setTip(100)">100 ETB</button>
@@ -181,6 +181,32 @@
         <div id="customerBreakdown"></div>
         <button class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="copySummary()">Copy Summary for Waitress</button>
         <div class="muted" id="copyStatus" style="margin-top:6px; text-align:center;"></div>
+      </div>
+
+      <!-- Who Pays the Waitress & Collects from Guests -->
+      <div class="card">
+        <div class="card-title">
+          <span>Who Pays the Waitress</span>
+          <span class="muted">Others send to this person</span>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="billPayer" onchange="render()"></select>
+          <select id="payerMethod" onchange="render()">
+            <option value="Telebirr">Telebirr</option>
+            <option value="CBE Birr">CBE Birr</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <input type="text" id="payerPhone" placeholder="Phone (e.g. 0911...)" oninput="render()" />
+          <button class="btn btn-ghost" onclick="pickContact()">Pick Contact</button>
+        </div>
+        <div class="muted" id="contactStatus" style="margin-bottom:8px;"></div>
+
+        <div id="settleList"></div>
       </div>
     </div>
   </div>
@@ -196,12 +222,12 @@
         service: false,
         serviceRate: 0.10,
         menu: [
-          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85 },
-          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140 },
-          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170 },
-          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190 },
-          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420 },
-          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220 }
+          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85, img: 'images/macchiato.jpg' },
+          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140, img: 'images/cappuccino.jpg' },
+          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170, img: 'images/iced-latte.jpg' },
+          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190, img: 'images/avocado-juice.jpg' },
+          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420, img: 'images/club-sandwich.jpg' },
+          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220, img: 'images/chocolate-cake.jpg' }
         ]
       },
       {
@@ -213,12 +239,12 @@
         service: true,
         serviceRate: 0.10,
         menu: [
-          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780 },
-          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360 },
-          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650 },
-          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290 },
-          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320 },
-          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150 }
+          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780, img: 'images/kitfo.jpg' },
+          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360, img: 'images/beyaynetu.jpg' },
+          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650, img: 'images/tibs.jpg' },
+          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290, img: 'images/shiro.jpg' },
+          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320, img: 'images/tej.jpg' },
+          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150, img: 'images/buna.jpg' }
         ]
       },
       {
@@ -230,12 +256,12 @@
         service: true,
         serviceRate: 0.10,
         menu: [
-          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820 },
-          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690 },
-          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450 },
-          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280 },
-          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160 },
-          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350 }
+          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820, img: 'images/tilapia.jpg' },
+          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690, img: 'images/alfredo.jpg' },
+          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450, img: 'images/caesar.jpg' },
+          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280, img: 'images/mojito.jpg' },
+          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160, img: 'images/draft.jpg' },
+          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350, img: 'images/tiramisu.jpg' }
         ]
       },
       {
@@ -247,12 +273,12 @@
         service: false,
         serviceRate: 0.10,
         menu: [
-          { id: 'eb1', name: 'Cheese Burger', cat: 'Burger', price: 480 },
-          { id: 'eb2', name: 'Double Smash', cat: 'Burger', price: 620 },
-          { id: 'eb3', name: 'Margherita Pizza', cat: 'Pizza', price: 540 },
-          { id: 'eb4', name: 'Pepperoni Pizza', cat: 'Pizza', price: 680 },
-          { id: 'eb5', name: 'Loaded Fries', cat: 'Side', price: 260 },
-          { id: 'eb6', name: 'Vanilla Shake', cat: 'Drink', price: 240 }
+          { id: 'eb1', name: 'Cheese Burger', cat: 'Burger', price: 480, img: 'images/burger.jpg' },
+          { id: 'eb2', name: 'Double Smash', cat: 'Burger', price: 620, img: 'images/double-smash.jpg' },
+          { id: 'eb3', name: 'Margherita Pizza', cat: 'Pizza', price: 540, img: 'images/margherita.jpg' },
+          { id: 'eb4', name: 'Pepperoni Pizza', cat: 'Pizza', price: 680, img: 'images/pepperoni.jpg' },
+          { id: 'eb5', name: 'Loaded Fries', cat: 'Side', price: 260, img: 'images/fries.jpg' },
+          { id: 'eb6', name: 'Vanilla Shake', cat: 'Drink', price: 240, img: 'images/shake.jpg' }
         ]
       },
       {
@@ -264,12 +290,12 @@
         service: false,
         serviceRate: 0.10,
         menu: [
-          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55 },
-          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240 },
-          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260 },
-          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280 },
-          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180 },
-          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150 }
+          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55, img: 'images/spiced-tea.jpg' },
+          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240, img: 'images/chechebsa.jpg' },
+          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260, img: 'images/foul.jpg' },
+          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280, img: 'images/wrap.jpg' },
+          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180, img: 'images/spris.jpg' },
+          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150, img: 'images/croissant.jpg' }
         ]
       }
     ];
@@ -278,7 +304,9 @@
       venueId: VENUES[0]?.id || '',
       guests: ['Guest 1', 'Guest 2'],
       order: {},
-      tipPayer: 'Guest 1'
+      tipPayer: 'Guest 1',
+      billPayer: 'Guest 1',
+      sentStatus: {}
     };
 
     const currentVenue = () => VENUES.find(v => v.id === state.venueId) || VENUES[0] || null;
@@ -307,6 +335,8 @@
       if (state.guests.length <= 1) return;
       state.guests = state.guests.filter(g => g !== name);
       if (state.tipPayer === name) state.tipPayer = state.guests[0];
+      if (state.billPayer === name) state.billPayer = state.guests[0];
+      delete state.sentStatus[name];
       for (const entry of Object.values(state.order)) {
         entry.assignedTo = entry.assignedTo.filter(g => g !== name);
         if (entry.assignedTo.length === 0) entry.assignedTo = [state.guests[0]];
@@ -403,6 +433,37 @@
       document.getElementById('copyStatus').textContent = 'Copied! Paste into Telegram/SMS or show to the waitress.';
     }
 
+    async function pickContact() {
+      const status = document.getElementById('contactStatus');
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (picked.length > 0 && picked[0].tel && picked[0].tel.length > 0) {
+            document.getElementById('payerPhone').value = picked[0].tel[0];
+            status.textContent = `Selected: ${picked[0].name?.[0] || 'Contact'}`;
+            render();
+            return;
+          }
+        } catch (err) {
+          status.textContent = 'Contact picker canceled or blocked.';
+          return;
+        }
+      }
+      status.textContent = 'Auto-picker works on Android Chrome. Please type the phone number above.';
+    }
+
+    function toggleSent(guest) {
+      state.sentStatus[guest] = !state.sentStatus[guest];
+      render();
+    }
+
+    function copyPayerPhone() {
+      const phone = document.getElementById('payerPhone').value.trim();
+      if (!phone) return;
+      navigator.clipboard?.writeText(phone);
+      document.getElementById('contactStatus').textContent = `Copied ${phone}!`;
+    }
+
     function render() {
       const v = currentVenue();
       const empty = document.getElementById('emptyState');
@@ -470,6 +531,7 @@
           }).join('');
 
       const tipSelect = document.getElementById('tipPayer');
+      if (!state.guests.includes(state.tipPayer)) state.tipPayer = state.guests[0];
       tipSelect.innerHTML = state.guests.map(g => `<option value="${g}" ${g === state.tipPayer ? 'selected' : ''}>${g} covers tip</option>`).join('');
       state.tipPayer = tipSelect.value || state.guests[0];
 
@@ -495,6 +557,45 @@
           </div>
         `;
       }).join('');
+
+      const billPayerSelect = document.getElementById('billPayer');
+      if (!state.guests.includes(state.billPayer)) state.billPayer = state.guests[0];
+      billPayerSelect.innerHTML = state.guests.map(g =>
+        `<option value="${g}" ${g === state.billPayer ? 'selected' : ''}>${g} pays waitress</option>`
+      ).join('');
+      state.billPayer = billPayerSelect.value || state.guests[0];
+
+      const method = document.getElementById('payerMethod').value;
+      const phone = document.getElementById('payerPhone').value.trim();
+      const others = state.guests.filter(g => g !== state.billPayer);
+
+      document.getElementById('settleList').innerHTML = others.length === 0
+        ? '<div class="muted">Add at least one more guest to track repayments.</div>'
+        : others.map(g => {
+            const owed = calc.perGuest[g]?.total || 0;
+            const sent = Boolean(state.sentStatus[g]);
+            const smsBody = encodeURIComponent(
+              `Hi ${g}, please send ${fmt(owed)} to ${state.billPayer} (${method}${phone ? ' - ' + phone : ''}) for ${v.name}.`
+            );
+            return `
+              <div class="row" style="flex-direction:column; align-items:stretch;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <div>
+                    <strong>${g}</strong> → ${state.billPayer}
+                    <div class="muted">${method}${phone ? ` • ${phone}` : ''}</div>
+                  </div>
+                  <strong>${fmt(owed)}</strong>
+                </div>
+                <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+                  ${phone ? `<button class="btn btn-ghost btn-sm" onclick="copyPayerPhone()">Copy #</button>` : ''}
+                  <a class="btn btn-ghost btn-sm" style="text-decoration:none;" href="sms:${phone}?body=${smsBody}">Send SMS</a>
+                  <button class="btn btn-sm ${sent ? 'btn-accent' : 'btn-ghost'}" onclick="toggleSent('${g}')">
+                    ${sent ? 'Sent ✓' : 'Mark Sent'}
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
     }
 
     const initialVenue = currentVenue();
