@@ -83,6 +83,7 @@
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-left: 4px; }
     .pill-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .pill-paid { background: rgba(16,185,129,0.2); color: #6ee7b7; }
 
     .toggles { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
     .toggle-label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer; }
@@ -183,14 +184,14 @@
         <div class="muted" id="copyStatus" style="margin-top:6px; text-align:center;"></div>
       </div>
 
-      <!-- Who Pays the Waitress & Collects from Guests -->
+      <!-- Who Pays the Waitress & Guest Payments -->
       <div class="card">
         <div class="card-title">
           <span>Who Pays the Waitress</span>
-          <span class="muted">Others send to this person</span>
+          <span class="muted">Guest payment section</span>
         </div>
 
-        <div class="grid-2" style="margin-bottom:8px;">
+        <div class="grid-2" style="margin-bottom:10px;">
           <select id="billPayer" onchange="render()"></select>
           <select id="payerMethod" onchange="render()">
             <option value="Telebirr">Telebirr</option>
@@ -200,13 +201,8 @@
           </select>
         </div>
 
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="payerPhone" placeholder="Phone (e.g. 0911...)" oninput="render()" />
-          <button class="btn btn-ghost" onclick="pickContact()">Pick Contact</button>
-        </div>
-        <div class="muted" id="contactStatus" style="margin-bottom:8px;"></div>
-
-        <div id="settleList"></div>
+        <div class="total-box" id="guestPaySummary" style="margin-top:0; margin-bottom:10px;"></div>
+        <div id="guestPayList"></div>
       </div>
     </div>
   </div>
@@ -306,7 +302,7 @@
       order: {},
       tipPayer: 'Guest 1',
       billPayer: 'Guest 1',
-      sentStatus: {}
+      guestPayments: {}
     };
 
     const currentVenue = () => VENUES.find(v => v.id === state.venueId) || VENUES[0] || null;
@@ -336,7 +332,7 @@
       state.guests = state.guests.filter(g => g !== name);
       if (state.tipPayer === name) state.tipPayer = state.guests[0];
       if (state.billPayer === name) state.billPayer = state.guests[0];
-      delete state.sentStatus[name];
+      delete state.guestPayments[name];
       for (const entry of Object.values(state.order)) {
         entry.assignedTo = entry.assignedTo.filter(g => g !== name);
         if (entry.assignedTo.length === 0) entry.assignedTo = [state.guests[0]];
@@ -376,6 +372,30 @@
     function setTip(val) {
       document.getElementById('tipAmount').value = val;
       render();
+    }
+
+    function ensureGuestPay(guest) {
+      if (!state.guestPayments[guest]) {
+        state.guestPayments[guest] = { paid: false, method: 'Telebirr', ref: '' };
+      }
+      return state.guestPayments[guest];
+    }
+
+    function toggleGuestPaid(guest) {
+      const p = ensureGuestPay(guest);
+      p.paid = !p.paid;
+      render();
+    }
+
+    function setGuestMethod(guest, method) {
+      const p = ensureGuestPay(guest);
+      p.method = method;
+      render();
+    }
+
+    function setGuestRef(guest, ref) {
+      const p = ensureGuestPay(guest);
+      p.ref = ref;
     }
 
     function calculate() {
@@ -431,37 +451,6 @@
       ];
       navigator.clipboard?.writeText(lines.join('\n'));
       document.getElementById('copyStatus').textContent = 'Copied! Paste into Telegram/SMS or show to the waitress.';
-    }
-
-    async function pickContact() {
-      const status = document.getElementById('contactStatus');
-      if ('contacts' in navigator && 'ContactsManager' in window) {
-        try {
-          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-          if (picked.length > 0 && picked[0].tel && picked[0].tel.length > 0) {
-            document.getElementById('payerPhone').value = picked[0].tel[0];
-            status.textContent = `Selected: ${picked[0].name?.[0] || 'Contact'}`;
-            render();
-            return;
-          }
-        } catch (err) {
-          status.textContent = 'Contact picker canceled or blocked.';
-          return;
-        }
-      }
-      status.textContent = 'Auto-picker works on Android Chrome. Please type the phone number above.';
-    }
-
-    function toggleSent(guest) {
-      state.sentStatus[guest] = !state.sentStatus[guest];
-      render();
-    }
-
-    function copyPayerPhone() {
-      const phone = document.getElementById('payerPhone').value.trim();
-      if (!phone) return;
-      navigator.clipboard?.writeText(phone);
-      document.getElementById('contactStatus').textContent = `Copied ${phone}!`;
     }
 
     function render() {
@@ -566,36 +555,50 @@
       state.billPayer = billPayerSelect.value || state.guests[0];
 
       const method = document.getElementById('payerMethod').value;
-      const phone = document.getElementById('payerPhone').value.trim();
       const others = state.guests.filter(g => g !== state.billPayer);
 
-      document.getElementById('settleList').innerHTML = others.length === 0
-        ? '<div class="muted">Add at least one more guest to track repayments.</div>'
+      let expectedFromGuests = 0;
+      let paidFromGuests = 0;
+
+      document.getElementById('guestPayList').innerHTML = others.length === 0
+        ? '<div class="muted">Add another guest to track repayments to ' + state.billPayer + '.</div>'
         : others.map(g => {
             const owed = calc.perGuest[g]?.total || 0;
-            const sent = Boolean(state.sentStatus[g]);
-            const smsBody = encodeURIComponent(
-              `Hi ${g}, please send ${fmt(owed)} to ${state.billPayer} (${method}${phone ? ' - ' + phone : ''}) for ${v.name}.`
-            );
+            const p = ensureGuestPay(g);
+            expectedFromGuests += owed;
+            if (p.paid) paidFromGuests += owed;
+
             return `
-              <div class="row" style="flex-direction:column; align-items:stretch;">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="order-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                   <div>
-                    <strong>${g}</strong> → ${state.billPayer}
-                    <div class="muted">${method}${phone ? ` • ${phone}` : ''}</div>
+                    <strong>${g}</strong>
+                    <span class="pill ${p.paid ? 'pill-paid' : 'pill-pending'}">${p.paid ? 'PAID' : 'UNPAID'}</span>
+                    <div class="muted">Owes ${state.billPayer} (${method})</div>
                   </div>
                   <strong>${fmt(owed)}</strong>
                 </div>
-                <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
-                  ${phone ? `<button class="btn btn-ghost btn-sm" onclick="copyPayerPhone()">Copy #</button>` : ''}
-                  <a class="btn btn-ghost btn-sm" style="text-decoration:none;" href="sms:${phone}?body=${smsBody}">Send SMS</a>
-                  <button class="btn btn-sm ${sent ? 'btn-accent' : 'btn-ghost'}" onclick="toggleSent('${g}')">
-                    ${sent ? 'Sent ✓' : 'Mark Sent'}
-                  </button>
+                <div class="grid-2" style="margin-bottom:6px;">
+                  <select onchange="setGuestMethod('${g}', this.value)" style="padding:7px 8px; font-size:0.82rem;">
+                    ${['Telebirr', 'CBE Birr', 'Cash', 'Bank Transfer'].map(m =>
+                      `<option value="${m}" ${p.method === m ? 'selected' : ''}>${m}</option>`
+                    ).join('')}
+                  </select>
+                  <input type="text" value="${p.ref || ''}" placeholder="Ref / note (optional)"
+                    oninput="setGuestRef('${g}', this.value)" style="padding:7px 8px; font-size:0.82rem;" />
                 </div>
+                <button class="btn btn-sm ${p.paid ? 'btn-ghost' : 'btn-accent'}" style="width:100%;" onclick="toggleGuestPaid('${g}')">
+                  ${p.paid ? 'Mark Unpaid' : 'Confirm Paid to ' + state.billPayer}
+                </button>
               </div>
             `;
           }).join('');
+
+      document.getElementById('guestPaySummary').innerHTML = `
+        <div class="total-line"><span>Waitress Bill (${state.billPayer})</span><span>${fmt(calc.grandTotal)}</span></div>
+        <div class="total-line"><span>Expected from Other Guests</span><span>${fmt(expectedFromGuests)}</span></div>
+        <div class="total-line grand"><span>Paid Back</span><span style="color:#6ee7b7;">${fmt(paidFromGuests)} / ${fmt(expectedFromGuests)}</span></div>
+      `;
     }
 
     const initialVenue = currentVenue();
