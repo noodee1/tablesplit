@@ -188,46 +188,88 @@
   <script>
     const VENUES = [
       {
-        id: 'amrogn-chicken',
-        name: 'Amrogn Chicken',
-        type: 'Shawarma & Grilled Chicken',
-        area: 'Addis Ababa (Mekanisa, Piassa, CMC, 4 Kilo)',
+        id: 'bole-roast',
+        name: 'Bole Roast Café',
+        type: 'Specialty Coffee & Bakery',
+        area: 'Bole Medhanialem',
         vat: true,
         service: false,
         serviceRate: 0.10,
         menu: [
-          { id: 'ac1', name: 'Chicken Shawarma', cat: 'Shawarma', price: 285, img: 'images/amrogn-shawarma.jpg' },
-          { id: 'ac2', name: 'Special Shawarma', cat: 'Shawarma', price: 380, img: 'images/amrogn-special-shawarma.jpg' },
-          { id: 'ac3', name: 'Shawarma Plate', cat: 'Shawarma', price: 560, img: 'images/amrogn-shawarma-plate.jpg' },
-          { id: 'ac4', name: 'Grilled Quarter Leg', cat: 'Grilled Chicken', price: 640, img: 'images/amrogn-grilled-quarter.jpg' },
-          { id: 'ac5', name: 'Grilled Double Quarter Leg', cat: 'Grilled Chicken', price: 1280, img: 'images/amrogn-grilled-double.jpg' },
-          { id: 'ac6', name: 'Roasted Chicken 1/2', cat: 'Roasted Chicken', price: 730, img: 'images/amrogn-roasted-half.jpg' },
-          { id: 'ac7', name: 'Roasted Chicken Full', cat: 'Roasted Chicken', price: 1450, img: 'images/amrogn-roasted-full.jpg' },
-          { id: 'ac8', name: 'Chicken Fajita', cat: 'On the Grill', price: 490, img: 'images/amrogn-fajita.jpg' },
-          { id: 'ac9', name: 'Chicken Kabsa', cat: 'Oven Baked', price: 540, img: 'images/amrogn-kabsa.jpg' },
-          { id: 'ac10', name: 'Mofo Quarter Leg', cat: 'Chicken Mofo', price: 730, img: 'images/amrogn-mofo-quarter.jpg' },
-          { id: 'ac11', name: 'Mofo Double Quarter Leg', cat: 'Chicken Mofo', price: 1450, img: 'images/amrogn-mofo-double.jpg' }
+          { id: 'br1', name: 'Macchiato', cat: 'Coffee', price: 85 },
+          { id: 'br2', name: 'Cappuccino', cat: 'Coffee', price: 140 },
+          { id: 'br3', name: 'Iced Latte', cat: 'Coffee', price: 170 },
+          { id: 'br4', name: 'Avocado Juice', cat: 'Juice', price: 190 },
+          { id: 'br5', name: 'Club Sandwich', cat: 'Food', price: 420 },
+          { id: 'br6', name: 'Chocolate Cake', cat: 'Bakery', price: 220 }
         ]
       },
       {
-        id: 'crave-elite',
-        name: 'CRAVE Elite',
-        type: 'Italian & Mediterranean Fine Dining',
-        area: 'Bole Atlas (Century Executive Tower)',
+        id: 'habesha-hearth',
+        name: 'Habesha Hearth',
+        type: 'Traditional Ethiopian',
+        area: 'Bole Rwanda',
+        vat: true,
+        service: true,
+        serviceRate: 0.10,
+        menu: [
+          { id: 'hh1', name: 'Special Kitfo', cat: 'Main', price: 780 },
+          { id: 'hh2', name: 'Beyaynetu Platter', cat: 'Main', price: 360 },
+          { id: 'hh3', name: 'Beef Tibs', cat: 'Main', price: 650 },
+          { id: 'hh4', name: 'Shiro Tagamino', cat: 'Main', price: 290 },
+          { id: 'hh5', name: 'Tej (Carafe)', cat: 'Drink', price: 320 },
+          { id: 'hh6', name: 'Buna Ceremony', cat: 'Coffee', price: 150 }
+        ]
+      },
+      {
+        id: 'atlas-lounge',
+        name: 'Atlas Hotel Lounge',
+        type: 'Hotel Dining & Lounge',
+        area: 'Bole Atlas',
+        vat: true,
+        service: true,
+        serviceRate: 0.10,
+        menu: [
+          { id: 'al1', name: 'Grilled Tilapia', cat: 'Main', price: 820 },
+          { id: 'al2', name: 'Chicken Alfredo', cat: 'Pasta', price: 690 },
+          { id: 'al3', name: 'Caesar Salad', cat: 'Starter', price: 450 },
+          { id: 'al4', name: 'Passion Mojito', cat: 'Mocktail', price: 280 },
+          { id: 'al5', name: 'St. George Draft', cat: 'Drink', price: 160 },
+          { id: 'al6', name: 'Tiramisu', cat: 'Dessert', price: 350 }
+        ]
+      },
+      {
+        id: 'edna-bistro',
+        name: 'Edna Bistro & Burgers',
+        type: 'Burgers & Pizza',
+        area: 'Bole Edna Mall Area',
+        vat: true,
+        service: false,
+        serviceRate: 0.10,
+        menu: [
+          { id: 'eb1', name: 'Cheese Burger', cat: 'Burger', price: 480 },
+          { id: 'eb2', name: 'Double Smash', cat: 'Burger', price: 620 },
+          { id: 'eb3', name: 'Margherita Pizza', cat: 'Pizza', price: 540 },
+          { id: 'eb4', name: 'Pepperoni Pizza', cat: 'Pizza', price: 680 },
+          { id: 'eb5', name: 'Loaded Fries', cat: 'Side', price: 260 },
+          { id: 'eb6', name: 'Vanilla Shake', cat: 'Drink', price: 240 }
+        ]
+      },
+      {
+        id: 'medhanialem-tea',
+        name: 'Medhanialem Tea House',
+        type: 'Tea & Breakfast',
+        area: 'Bole Medhanialem',
         vat: false,
         service: false,
-        serviceRate: 0.05,
+        serviceRate: 0.10,
         menu: [
-          { id: 'ce1', name: 'Caprese', cat: 'Starter', price: 1050, img: 'images/crave-caprese.jpg' },
-          { id: 'ce2', name: 'Salad Nicoise', cat: 'Salad', price: 1100, img: 'images/crave-nicoise.jpg' },
-          { id: 'ce3', name: 'Vegetable Salad', cat: 'Salad', price: 1200, img: 'images/crave-veg-salad.jpg' },
-          { id: 'ce4', name: 'Tuna Salad', cat: 'Salad', price: 1300, img: 'images/crave-tuna-salad.jpg' },
-          { id: 'ce5', name: 'Crave Special', cat: 'Salad', price: 1300, img: 'images/crave-special.jpg' },
-          { id: 'ce6', name: 'Chicken Salad', cat: 'Salad', price: 1350, img: 'images/crave-chicken-salad.jpg' },
-          { id: 'ce7', name: 'Mezze Platter', cat: 'Starter', price: 1350, img: 'images/crave-mezze.jpg' },
-          { id: 'ce8', name: 'Al Pomodoro', cat: 'Pasta', price: 1200, img: 'images/crave-pomodoro.jpg' },
-          { id: 'ce9', name: 'Arrabbiata', cat: 'Pasta', price: 1200, img: 'images/crave-arrabbiata.jpg' },
-          { id: 'ce10', name: 'Primavera', cat: 'Pasta', price: 1300, img: 'images/crave-primavera.jpg' }
+          { id: 'mt1', name: 'Spiced Tea', cat: 'Tea', price: 55 },
+          { id: 'mt2', name: 'Chechebsa Honey', cat: 'Breakfast', price: 240 },
+          { id: 'mt3', name: 'Foul Special', cat: 'Breakfast', price: 260 },
+          { id: 'mt4', name: 'Egg & Cheese Wrap', cat: 'Food', price: 280 },
+          { id: 'mt5', name: 'Spris Juice', cat: 'Juice', price: 180 },
+          { id: 'mt6', name: 'Croissant', cat: 'Bakery', price: 150 }
         ]
       }
     ];
