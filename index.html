@@ -3,104 +3,456 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TableSplit — Customer Bill Check</title>
+  <title>TableSplit — Fine Bill Splitting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --warn: #f59e0b;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #F7F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #F2EEE7;
+      --border: #E5DED3;
+      --border-strong: #D1C7B8;
+      --ink: #1C1917;
+      --ink-muted: #78716C;
+      --accent: #1E4D3B;      /* Deep botanical emerald */
+      --accent-soft: #E9F0EC;
+      --gold: #9A7B4F;        /* Warm brushed brass */
+      --gold-soft: #F5EFE4;
+      --danger: #991B1B;
+      --danger-soft: #FEF2F2;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 2px 12px rgba(28, 25, 23, 0.04), 0 1px 2px rgba(28, 25, 23, 0.03);
+      --shadow-float: 0 10px 30px rgba(28, 25, 23, 0.12);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 48px; }
-    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
 
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
-    header span { color: var(--accent); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 104px;
+      line-height: 1.45;
+    }
 
-    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; }
+    .container { max-width: 560px; margin: 0 auto; padding: 20px 16px; }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 8px 2px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .brand {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .brand em { font-style: italic; color: var(--gold); font-weight: 500; }
+    .header-meta {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
     .card-title {
-      font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: -0.01em;
     }
-    .muted { color: var(--muted); font-size: 0.82rem; }
+    .card-sub {
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+    .muted { color: var(--ink-muted); font-size: 0.82rem; }
+    .num { font-variant-numeric: tabular-nums; }
 
+    /* Inputs & Buttons */
     select, input[type="text"], input[type="number"] {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--card-2); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+      width: 100%;
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
+    select:focus, input:focus {
+      background: var(--surface);
+      border-color: var(--gold);
+    }
+
     .btn {
-      border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600;
-      cursor: pointer; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease, background 0.18s ease, border-color 0.18s ease;
     }
-    .btn-accent { background: var(--accent); color: #06281c; }
-    .btn-ghost { background: var(--card-2); color: var(--text); }
-    .btn-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
-    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn:active { transform: scale(0.985); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: #163B2D; }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); background: var(--surface-soft); }
+    .btn-soft {
+      background: var(--surface-soft);
+      color: var(--ink);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: rgba(153, 27, 27, 0.2);
+    }
+    .btn-danger:hover { background: var(--danger-soft); }
+    .btn-sm { padding: 6px 12px; font-size: 0.78rem; border-radius: 999px; }
 
-    .venue-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    /* Venue Chips */
+    .venue-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .venue-chips::-webkit-scrollbar { display: none; }
     .venue-chip {
-      flex: 0 0 auto; background: var(--bg); border: 1px solid var(--card-2);
-      color: var(--text); padding: 8px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      flex: 0 0 auto;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
     }
-    .venue-chip.active { background: var(--accent); color: #06281c; border-color: var(--accent); }
+    .venue-chip:hover { border-color: var(--border-strong); }
+    .venue-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+    .venue-meta-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      gap: 8px;
+    }
 
-    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .menu-item {
-      background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
-      padding: 10px; text-align: left; color: var(--text); cursor: pointer; overflow: hidden;
-    }
-    .menu-thumb {
-      width: 100%; height: 74px; object-fit: cover; border-radius: 8px;
-      margin-bottom: 8px; background: var(--card); display: block;
-    }
-    .menu-name { font-size: 0.88rem; font-weight: 600; margin-bottom: 2px; }
-    .menu-cat { font-size: 0.7rem; color: var(--muted); }
-    .menu-price { font-size: 0.84rem; color: var(--accent); font-weight: 700; margin-top: 6px; }
-
-    .row {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 8px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
-    }
-    .row:last-child { border-bottom: none; }
-    .order-card {
-      background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
-      padding: 10px; margin-bottom: 8px;
-    }
-    .guest-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    /* Guest Tags */
+    .guest-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .guest-tag {
-      border: 1px solid var(--card-2); background: var(--card); color: var(--muted);
-      border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
     }
-    .guest-tag.active { background: rgba(16,185,129,0.2); border-color: var(--accent); color: #6ee7b7; }
+    .guest-tag.active {
+      background: var(--accent-soft);
+      border-color: rgba(30, 77, 59, 0.28);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .guest-tag .x {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.7;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .guest-tag .x:hover { opacity: 1; }
 
-    .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; margin-left: 4px; }
-    .pill-pending { background: rgba(245,158,11,0.2); color: #fcd34d; }
-    .pill-paid { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    /* Menu Grid */
+    .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .menu-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+    }
+    .menu-item:hover {
+      border-color: var(--gold);
+      box-shadow: 0 4px 14px rgba(154, 123, 79, 0.1);
+    }
+    .menu-item:active { transform: scale(0.985); }
+    .menu-thumb {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+      display: block;
+    }
+    .menu-cat {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .menu-name { font-size: 0.9rem; font-weight: 600; color: var(--ink); line-height: 1.25; }
+    .menu-price {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .menu-add {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
 
-    .toggles { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
-    .toggle-label { display: flex; align-items: center; gap: 6px; font-size: 0.84rem; cursor: pointer; }
+    /* Order Cards */
+    .order-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .order-card:last-child { margin-bottom: 0; }
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: var(--surface-soft); }
+
+    /* Rows & Totals */
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .row:last-child { border-bottom: none; padding-bottom: 2px; }
+
+    .toggles {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .toggle-label input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
     .total-box {
-      background: var(--bg); border: 1px solid var(--card-2); border-radius: 12px;
-      padding: 12px; margin-top: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
     }
-    .total-line { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 4px; color: var(--muted); }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+      color: var(--ink-muted);
+    }
+    .total-line:last-child { margin-bottom: 0; }
     .total-line.grand {
-      font-size: 1.05rem; font-weight: 700; color: var(--text);
-      margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--card-2);
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-top: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-strong);
     }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .pill-gold { background: var(--gold-soft); color: var(--gold); }
+    .pill-paid { background: var(--accent-soft); color: var(--accent); }
+
+    /* Payment Tracker Cards */
+    .pay-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .pay-card.is-paid {
+      background: var(--accent-soft);
+      border-color: rgba(30, 77, 59, 0.25);
+    }
+
+    /* Sticky Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(28, 25, 23, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      box-shadow: var(--shadow-float);
+      z-index: 20;
+    }
+    .bottom-bar-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .bar-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.65);
+    }
+    .bar-total {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+
     .empty-state {
-      background: var(--card); border: 1px dashed var(--card-2); border-radius: var(--radius);
-      padding: 24px 16px; text-align: center; margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 32px 18px;
+      text-align: center;
+      margin-bottom: 16px;
     }
     .hidden { display: none; }
   </style>
@@ -108,53 +460,55 @@
 <body>
   <div class="container">
     <header>
-      <h1>Table<span>Split</span></h1>
-      <div class="muted">Customer Check • ETB</div>
+      <div>
+        <div class="brand">Table<em>Split</em></div>
+      </div>
+      <div class="header-meta">Addis Ababa • ETB</div>
     </header>
 
     <div id="emptyState" class="empty-state hidden">
-      <div style="font-weight:700; font-size:1rem; margin-bottom:6px;">No restaurants added yet</div>
-      <div class="muted">Add a venue inside <code>VENUES</code> to get started.</div>
+      <div style="font-family:'Playfair Display',serif; font-size:1.15rem; margin-bottom:6px;">No venues loaded</div>
+      <div class="muted">Add a restaurant inside <code>VENUES</code> to get started.</div>
     </div>
 
     <div id="appBody">
       <!-- Venue Selector -->
       <div class="card">
-        <div class="card-title">
-          <span>Choose Venue</span>
-          <span class="muted" id="venueType"></span>
+        <div class="card-header">
+          <div class="card-title">Select Venue</div>
+          <div class="card-sub" id="venueType"></div>
         </div>
         <div class="venue-chips" id="venueChips"></div>
-        <div class="muted" style="margin-top:8px;" id="venueMeta"></div>
+        <div class="venue-meta-bar" id="venueMeta"></div>
       </div>
 
       <!-- Guests -->
       <div class="card">
-        <div class="card-title">
-          <span>Who Is at Your Table</span>
-          <span class="muted">Assign shared items</span>
+        <div class="card-header">
+          <div class="card-title">Your Table</div>
+          <div class="card-sub">Tap guests to split items</div>
         </div>
-        <div class="grid-2" style="margin-bottom:8px;">
-          <input type="text" id="newGuestName" placeholder="Guest name (e.g. Sara)" />
-          <button class="btn btn-accent" onclick="addGuest()">+ Add Guest</button>
+        <div class="grid-add">
+          <input type="text" id="newGuestName" placeholder="Add guest name (e.g. Sara)" onkeydown="if(event.key==='Enter') addGuest()" />
+          <button class="btn btn-primary" onclick="addGuest()">Add</button>
         </div>
         <div id="guestChipsList" class="guest-tags"></div>
       </div>
 
       <!-- Menu -->
       <div class="card">
-        <div class="card-title">
-          <span>Menu</span>
-          <span class="muted" id="menuCount"></span>
+        <div class="card-header">
+          <div class="card-title">Menu</div>
+          <div class="card-sub" id="menuCount"></div>
         </div>
         <div class="menu-grid" id="menuGrid"></div>
       </div>
 
       <!-- Ordered Items -->
-      <div class="card">
-        <div class="card-title">
-          <span>Your Table Items</span>
-          <button class="btn btn-danger btn-sm" onclick="clearOrder()">Clear</button>
+      <div class="card" id="billSection">
+        <div class="card-header">
+          <div class="card-title">Table Order</div>
+          <button class="btn btn-danger btn-sm" onclick="clearOrder()">Clear all</button>
         </div>
         <div id="orderList"></div>
 
@@ -168,27 +522,30 @@
 
       <!-- Single-Payer Tip & Breakdown -->
       <div class="card">
-        <div class="card-title"><span>Waitress Tip (One Person Covers)</span></div>
+        <div class="card-header">
+          <div class="card-title">Waitress Tip &amp; Shares</div>
+          <div class="card-sub">One guest covers tip</div>
+        </div>
         <div class="grid-2" style="margin-bottom:8px;">
           <input type="number" id="tipAmount" value="0" min="0" placeholder="Tip ETB" oninput="render()" />
           <select id="tipPayer" onchange="render()"></select>
         </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-          <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0 ETB</button>
+        <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="setTip(0)">0</button>
           <button class="btn btn-ghost btn-sm" onclick="setTip(50)">50 ETB</button>
           <button class="btn btn-ghost btn-sm" onclick="setTip(100)">100 ETB</button>
           <button class="btn btn-ghost btn-sm" onclick="setTip(150)">150 ETB</button>
         </div>
         <div id="customerBreakdown"></div>
-        <button class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="copySummary()">Copy Summary for Waitress</button>
-        <div class="muted" id="copyStatus" style="margin-top:6px; text-align:center;"></div>
+        <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="copySummary()">Copy Summary for Waitress</button>
+        <div class="muted" id="copyStatus" style="margin-top:8px; text-align:center;"></div>
       </div>
 
       <!-- Who Pays the Waitress & Guest Payments -->
       <div class="card">
-        <div class="card-title">
-          <span>Who Pays the Waitress</span>
-          <span class="muted">Guest payment section</span>
+        <div class="card-header">
+          <div class="card-title">Settlement</div>
+          <div class="card-sub">One payer • Track repayments</div>
         </div>
 
         <div class="grid-2" style="margin-bottom:10px;">
@@ -201,9 +558,22 @@
           </select>
         </div>
 
-        <div class="total-box" id="guestPaySummary" style="margin-top:0; margin-bottom:10px;"></div>
+        <div class="total-box" id="guestPaySummary" style="margin-top:0; margin-bottom:12px;"></div>
         <div id="guestPayList"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Sticky Total Bar -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-bar-inner">
+      <div>
+        <div class="bar-label">Total Bill</div>
+        <div class="bar-total num" id="barTotal">0 ETB</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.18);" onclick="document.getElementById('billSection').scrollIntoView({behavior:'smooth'})">
+        View Order
+      </button>
     </div>
   </div>
 
@@ -446,24 +816,28 @@
       const calc = calculate();
       const lines = [
         `${v.name} — TableSplit Summary`,
-        ...state.guests.map(g => `- ${g}: ${fmt(calc.perGuest[g].total)}${g === state.tipPayer && calc.tip > 0 ? ` (includes ${fmt(calc.tip)} tip)` : ''}`),
+        ...state.guests.map(g => `- ${g}: ${fmt(calc.perGuest[g].total)}${g === state.tipPayer && calc.tip > 0 ? ` (incl. ${fmt(calc.tip)} tip)` : ''}`),
         `Total: ${fmt(calc.grandTotal)}`
       ];
       navigator.clipboard?.writeText(lines.join('\n'));
-      document.getElementById('copyStatus').textContent = 'Copied! Paste into Telegram/SMS or show to the waitress.';
+      document.getElementById('copyStatus').textContent = 'Summary copied to clipboard.';
     }
 
     function render() {
       const v = currentVenue();
       const empty = document.getElementById('emptyState');
       const appBody = document.getElementById('appBody');
+      const bottomBar = document.getElementById('bottomBar');
+
       if (!v) {
         empty.classList.remove('hidden');
         appBody.classList.add('hidden');
+        bottomBar.classList.add('hidden');
         return;
       }
       empty.classList.add('hidden');
       appBody.classList.remove('hidden');
+      bottomBar.classList.remove('hidden');
 
       const svcPct = Math.round((v.serviceRate ?? 0.10) * 100);
       document.getElementById('serviceLabel').textContent = `Service Charge (${svcPct}%)`;
@@ -472,42 +846,50 @@
         <button class="venue-chip ${x.id === v.id ? 'active' : ''}" onclick="selectVenue('${x.id}')">${x.name}</button>
       `).join('');
       document.getElementById('venueType').textContent = v.type || '';
-      document.getElementById('venueMeta').textContent = `${v.area || ''} • Default: ${v.vat ? 'VAT 15%' : 'No VAT'}, ${v.service ? `Service ${svcPct}%` : 'No Service Charge'}`;
+      document.getElementById('venueMeta').innerHTML = `
+        <span>${v.area || ''}</span>
+        <span>${v.vat ? '15% VAT' : 'No VAT'} • ${v.service ? `${svcPct}% Service` : 'No Service'}</span>
+      `;
 
       document.getElementById('guestChipsList').innerHTML = state.guests.map(g => `
         <span class="guest-tag active">
           ${g}
-          ${state.guests.length > 1 ? `<button onclick="removeGuest('${g}')" style="background:none;border:none;color:inherit;margin-left:5px;cursor:pointer;">×</button>` : ''}
+          ${state.guests.length > 1 ? `<button class="x" onclick="removeGuest('${g}')" aria-label="Remove ${g}">×</button>` : ''}
         </span>
       `).join('');
 
       document.getElementById('menuCount').textContent = `${v.menu.length} items`;
       document.getElementById('menuGrid').innerHTML = v.menu.map(item => `
         <button class="menu-item" onclick="addItem('${item.id}')">
-          ${item.img ? `<img class="menu-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'" />` : ''}
-          <div class="menu-name">${item.name}</div>
-          <div class="menu-cat">${item.cat || ''}</div>
-          <div class="menu-price">${fmt(item.price)}</div>
+          <div>
+            ${item.img ? `<img class="menu-thumb" src="${item.img}" alt="${item.name}" onerror="this.style.display='none'" />` : ''}
+            <div class="menu-cat">${item.cat || ''}</div>
+            <div class="menu-name">${item.name}</div>
+          </div>
+          <div class="menu-price num">
+            <span>${fmt(item.price)}</span>
+            <span class="menu-add">+</span>
+          </div>
         </button>
       `).join('');
 
       const entries = Object.entries(state.order);
       document.getElementById('orderList').innerHTML = entries.length === 0
-        ? '<div class="muted" style="padding:8px 0;">Tap menu items above, then tap who used each item.</div>'
+        ? '<div class="muted" style="padding:10px 0; text-align:center;">Tap dishes from the menu above to begin your check.</div>'
         : entries.map(([id, entry]) => {
             const item = v.menu.find(m => m.id === id);
             if (!item) return '';
             return `
               <div class="order-card">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                   <div>
-                    <strong>${item.name}</strong>
-                    <div class="muted">${fmt(item.price * entry.qty)} (${fmt(item.price)} ea)</div>
+                    <div style="font-weight:600; font-size:0.92rem;">${item.name}</div>
+                    <div class="muted num">${fmt(item.price * entry.qty)} · ${fmt(item.price)} each</div>
                   </div>
                   <div class="qty-controls">
-                    <button class="btn btn-ghost btn-sm" onclick="changeQty('${id}', -1)">−</button>
-                    <span style="min-width:20px; text-align:center; font-weight:700;">${entry.qty}</span>
-                    <button class="btn btn-ghost btn-sm" onclick="changeQty('${id}', 1)">+</button>
+                    <button class="qty-btn" onclick="changeQty('${id}', -1)" aria-label="Decrease">−</button>
+                    <span class="num" style="min-width:20px; text-align:center; font-weight:600; font-size:0.88rem;">${entry.qty}</span>
+                    <button class="qty-btn" onclick="changeQty('${id}', 1)" aria-label="Increase">+</button>
                   </div>
                 </div>
                 <div class="guest-tags">
@@ -526,23 +908,24 @@
 
       const calc = calculate();
       document.getElementById('billSummary').innerHTML = `
-        <div class="total-line"><span>Items Subtotal</span><span>${fmt(calc.subtotal)}</span></div>
-        <div class="total-line"><span>VAT (15%)</span><span>${fmt(calc.vat)}</span></div>
-        <div class="total-line"><span>Service Charge (${calc.servicePct}%)</span><span>${fmt(calc.service)}</span></div>
-        <div class="total-line"><span>Waitress Tip (${state.tipPayer})</span><span>${fmt(calc.tip)}</span></div>
-        <div class="total-line grand"><span>Grand Total</span><span>${fmt(calc.grandTotal)}</span></div>
+        <div class="total-line"><span>Subtotal</span><span class="num">${fmt(calc.subtotal)}</span></div>
+        <div class="total-line"><span>VAT (15%)</span><span class="num">${fmt(calc.vat)}</span></div>
+        <div class="total-line"><span>Service Charge (${calc.servicePct}%)</span><span class="num">${fmt(calc.service)}</span></div>
+        <div class="total-line"><span>Waitress Tip (${state.tipPayer})</span><span class="num">${fmt(calc.tip)}</span></div>
+        <div class="total-line grand"><span>Grand Total</span><span class="num">${fmt(calc.grandTotal)}</span></div>
       `;
+      document.getElementById('barTotal').textContent = fmt(calc.grandTotal);
 
       document.getElementById('customerBreakdown').innerHTML = state.guests.map(g => {
         const d = calc.perGuest[g];
         return `
           <div class="row">
             <div>
-              <strong>${g}</strong>
-              ${d.tipAdd > 0 ? '<span class="pill pill-pending">+ Tip</span>' : ''}
-              <div class="muted">Items ${fmt(d.subtotal)} + Tax/Svc ${fmt(d.taxPart)}${d.tipAdd > 0 ? ` + Tip ${fmt(d.tipAdd)}` : ''}</div>
+              <strong style="font-weight:600; font-size:0.92rem;">${g}</strong>
+              ${d.tipAdd > 0 ? '<span class="pill pill-gold">Tip</span>' : ''}
+              <div class="muted num">Items ${fmt(d.subtotal)} · Tax/Svc ${fmt(d.taxPart)}${d.tipAdd > 0 ? ` · Tip ${fmt(d.tipAdd)}` : ''}</div>
             </div>
-            <strong>${fmt(d.total)}</strong>
+            <strong class="num" style="font-size:0.96rem;">${fmt(d.total)}</strong>
           </div>
         `;
       }).join('');
@@ -561,7 +944,7 @@
       let paidFromGuests = 0;
 
       document.getElementById('guestPayList').innerHTML = others.length === 0
-        ? '<div class="muted">Add another guest to track repayments to ' + state.billPayer + '.</div>'
+        ? `<div class="muted" style="text-align:center; padding:6px 0;">Add another guest to track repayments to ${state.billPayer}.</div>`
         : others.map(g => {
             const owed = calc.perGuest[g]?.total || 0;
             const p = ensureGuestPay(g);
@@ -569,35 +952,35 @@
             if (p.paid) paidFromGuests += owed;
 
             return `
-              <div class="order-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <div class="pay-card ${p.paid ? 'is-paid' : ''}">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                   <div>
-                    <strong>${g}</strong>
-                    <span class="pill ${p.paid ? 'pill-paid' : 'pill-pending'}">${p.paid ? 'PAID' : 'UNPAID'}</span>
-                    <div class="muted">Owes ${state.billPayer} (${method})</div>
+                    <strong style="font-size:0.92rem;">${g}</strong>
+                    <span class="pill ${p.paid ? 'pill-paid' : 'pill-gold'}">${p.paid ? 'Paid' : 'Pending'}</span>
+                    <div class="muted">To ${state.billPayer} • Preferred: ${method}</div>
                   </div>
-                  <strong>${fmt(owed)}</strong>
+                  <strong class="num" style="font-size:0.96rem;">${fmt(owed)}</strong>
                 </div>
-                <div class="grid-2" style="margin-bottom:6px;">
-                  <select onchange="setGuestMethod('${g}', this.value)" style="padding:7px 8px; font-size:0.82rem;">
+                <div class="grid-2" style="margin-bottom:8px;">
+                  <select onchange="setGuestMethod('${g}', this.value)" style="padding:8px 10px; font-size:0.82rem; background:#fff;">
                     ${['Telebirr', 'CBE Birr', 'Cash', 'Bank Transfer'].map(m =>
                       `<option value="${m}" ${p.method === m ? 'selected' : ''}>${m}</option>`
                     ).join('')}
                   </select>
                   <input type="text" value="${p.ref || ''}" placeholder="Ref / note (optional)"
-                    oninput="setGuestRef('${g}', this.value)" style="padding:7px 8px; font-size:0.82rem;" />
+                    oninput="setGuestRef('${g}', this.value)" style="padding:8px 10px; font-size:0.82rem; background:#fff;" />
                 </div>
-                <button class="btn btn-sm ${p.paid ? 'btn-ghost' : 'btn-accent'}" style="width:100%;" onclick="toggleGuestPaid('${g}')">
-                  ${p.paid ? 'Mark Unpaid' : 'Confirm Paid to ' + state.billPayer}
+                <button class="btn btn-sm ${p.paid ? 'btn-ghost' : 'btn-primary'}" style="width:100%;" onclick="toggleGuestPaid('${g}')">
+                  ${p.paid ? 'Mark as Pending' : `Confirm Paid to ${state.billPayer}`}
                 </button>
               </div>
             `;
           }).join('');
 
       document.getElementById('guestPaySummary').innerHTML = `
-        <div class="total-line"><span>Waitress Bill (${state.billPayer})</span><span>${fmt(calc.grandTotal)}</span></div>
-        <div class="total-line"><span>Expected from Other Guests</span><span>${fmt(expectedFromGuests)}</span></div>
-        <div class="total-line grand"><span>Paid Back</span><span style="color:#6ee7b7;">${fmt(paidFromGuests)} / ${fmt(expectedFromGuests)}</span></div>
+        <div class="total-line"><span>Bill Paid by ${state.billPayer}</span><span class="num">${fmt(calc.grandTotal)}</span></div>
+        <div class="total-line"><span>Expected from Guests</span><span class="num">${fmt(expectedFromGuests)}</span></div>
+        <div class="total-line grand"><span>Collected</span><span class="num" style="color:var(--accent);">${fmt(paidFromGuests)} / ${fmt(expectedFromGuests)}</span></div>
       `;
     }
 
